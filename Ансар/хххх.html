@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScenarioX — МВД РК</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+/* Добавление полупрозрачного логотипа на фон */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('Logo_MVD_KZ_new.jpg');
+    background-size: 300px; /* Размер логотипа */
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.08; /* Уровень прозрачности (чем меньше число, тем прозрачнее) */
+    pointer-events: none; /* Чтобы логотип не перекрывал кнопки и поля ввода */
+    z-index: -1; /* Чтобы логотип всегда был под всем контентом */
+}
+
+/* Убедитесь, что форма находится поверх логотипа */
+#login-section {
+    position: relative;
+    z-index: 1;
+}
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0A1628; --navy-2: #0F2040; --navy-3: #1A3055;
+    --blue: #1A6BDB; --blue-bright: #2E82FF; --blue-glow: rgba(46,130,255,0.15);
+    --gold: #E8A832; --gold-dim: rgba(232,168,50,0.15);
+    --red: #E03434; --red-dim: rgba(224,52,52,0.12);
+    --green: #1DB87A; --green-dim: rgba(29,184,122,0.12);
+    --text: #F0F4FF; --text-muted: #8098B8; --text-dim: #4A6080;
+    --border: rgba(255,255,255,0.07); --border-active: rgba(46,130,255,0.4);
+    --font-head: 'Bebas Neue', sans-serif; --font-body: 'IBM Plex Sans', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  html, body { background: var(--navy); color: var(--text); font-family: var(--font-body); height: 100%; overflow: hidden; }
+  .app { display: grid; grid-template-columns: 260px 1fr; grid-template-rows: 56px 1fr; height: 100vh; }
+
+  .topbar { grid-column: 1 / -1; background: var(--navy-2); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; padding: 0 24px; }
+  .topbar-logo { font-family: var(--font-head); font-size: 22px; letter-spacing: 3px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .topbar-logo .dot { width: 8px; height: 8px; background: var(--blue-bright); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.85); } }
+  .topbar-sep { flex: 1; }
+  .topbar-rank { display: flex; align-items: center; gap: 10px; background: var(--gold-dim); border: 1px solid rgba(232,168,50,0.25); border-radius: 6px; padding: 5px 12px; font-size: 13px; font-weight: 500; color: var(--gold); transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease; cursor: pointer; }
+  .topbar-rank:hover { background: rgba(232,168,50,0.25); }
+  .topbar-rank.pulse-green { transform: scale(1.08); color: #fff; background: var(--green); border-color: var(--green); }
+  .topbar-user { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: background 0.2s; }
+  .topbar-user:hover { background: rgba(255,255,255,0.05); }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: white; }
+
+  .sidebar { background: var(--navy-2); border-right: 1px solid var(--border); padding: 20px 0; display: flex; flex-direction: column; overflow-y: auto; }
+  .sidebar-section { padding: 0 16px; margin-bottom: 8px; }
+  .sidebar-label { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); padding: 12px 8px 6px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 7px; cursor: pointer; font-size: 13.5px; color: var(--text-muted); transition: all 0.15s; position: relative; }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+  .nav-item.active { background: var(--blue-glow); color: var(--blue-bright); border: 1px solid var(--border-active); }
+  .nav-item .icon { font-size: 16px; min-width: 20px; text-align: center; }
+  .nav-badge { margin-left: auto; background: var(--blue); color: white; font-size: 10px; padding: 1px 6px; border-radius: 10px; font-weight: 600; }
+  .nav-badge.gold { background: var(--gold); color: var(--navy); }
+  .sidebar-progress { margin: auto 16px 16px; background: var(--navy-3); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .sp-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+  .sp-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 10px; }
+  .sp-bar-track { height: 4px; background: var(--navy); border-radius: 4px; overflow: hidden; margin-bottom: 6px; }
+  .sp-bar-fill { height: 100%; background: var(--blue-bright); border-radius: 4px; width: 0%; transition: width 0.3s; }
+  .sp-stats { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-dim); }
+
+  .main { overflow-y: auto; padding: 28px 32px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .page-title { font-family: var(--font-head); font-size: 32px; letter-spacing: 2px; color: var(--text); margin-bottom: 4px; }
+  .page-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 28px; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+  .stat-card { background: var(--navy-2); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; position: relative; overflow: hidden; }
+  .stat-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+  .stat-card.blue::after { background: var(--blue-bright); }
+  .stat-card.gold::after { background: var(--gold); }
+  .stat-card.green::after { background: var(--green); }
+  .stat-card.red::after { background: var(--red); }
+  .stat-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; letter-spacing: 0.04em; }
+  .stat-value { font-family: var(--font-head); font-size: 34px; letter-spacing: 1px; line-height: 1; }
+  .stat-value.blue { color: var(--blue-bright); }
+  .stat-value.gold { color: var(--gold); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--red); }
+  .stat-sub { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+  .sec-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .sec-title { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+  .sec-action { font-size: 12px; color: var(--blue-bright); cursor: pointer; }
+  .sec-action:hover { text-decoration: underline; }
+
+  .scenario-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+  .sc-card { background: var(--navy-2); border: 1px solid var(--border); border-radius: 10px; padding: 18px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+  .sc-card:hover { border-color: var(--border-active); background: var(--navy-3); transform: translateY(-1px); }
+  .sc-difficulty { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px; align-self: flex-start; }
+  .diff-easy { background: var(--green-dim); color: var(--green); }
+  .diff-medium { background: var(--gold-dim); color: var(--gold); }
+  .diff-hard { background: var(--red-dim); color: var(--red); }
+  .sc-title { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 6px; line-height: 1.3; }
+  .sc-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-bottom: 12px; }
+  .sc-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+  .sc-tag { font-size: 10px; color: var(--text-dim); background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 4px; padding: 2px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+  .sc-meta { font-size: 11px; color: var(--text-dim); display: flex; gap: 10px; }
+
+  .scenario-layout { display: grid; grid-template-columns: 1fr 320px; gap: 20px; height: calc(100vh - 56px - 56px); }
+  .scenario-main { display: flex; flex-direction: column; gap: 16px; overflow-y: auto; padding-right: 4px; }
+  .scenario-sidebar-panel { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+
+  .sc-header { background: var(--navy-2); border: 1px solid var(--border); border-radius: 10px; padding: 18px 22px; display: flex; align-items: flex-start; gap: 16px; }
+  .sc-type-icon { width: 44px; height: 44px; border-radius: 8px; background: var(--blue-glow); border: 1px solid var(--border-active); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .sc-head-title { font-size: 17px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .sc-head-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 14px; flex-wrap: wrap; }
+  .sc-head-meta span { display: flex; align-items: center; gap: 4px; }
+
+  .sc-situation { background: var(--navy-2); border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px; }
+  .sc-sit-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue-bright); margin-bottom: 10px; }
+  .sc-sit-text { font-size: 14px; line-height: 1.75; color: var(--text); }
+
+  .sc-choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn { background: var(--navy-2); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; cursor: pointer; text-align: left; transition: all 0.2s; display: flex; align-items: flex-start; gap: 12px; color: var(--text); width: 100%; }
+  .choice-btn:hover { border-color: var(--border-active); background: var(--blue-glow); }
+  .choice-btn.selected-correct { border-color: var(--green); background: var(--green-dim); }
+  .choice-btn.selected-wrong { border-color: var(--red); background: var(--red-dim); }
+  .choice-btn.reveal-correct { border-color: var(--green); background: rgba(29,184,122,0.06); }
+  .choice-letter { width: 24px; height: 24px; border-radius: 4px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; font-family: var(--font-mono); flex-shrink: 0; margin-top: 1px; }
+  .choice-text { font-size: 13px; line-height: 1.5; }
+
+  .panel { background: var(--navy-2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .panel-title { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .timer-display { text-align: center; padding: 10px; background: var(--navy); border-radius: 8px; margin-bottom: 12px; }
+  .timer-value { font-family: var(--font-mono); font-size: 36px; color: var(--gold); font-weight: 500; }
+  .timer-label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .timer-track { height: 3px; background: var(--navy); border-radius: 3px; overflow: hidden; }
+  .timer-fill { height: 100%; background: var(--gold); border-radius: 3px; width: 100%; transition: width 1s linear; }
+
+  .law-ref-list { display: flex; flex-direction: column; gap: 7px; }
+  .law-ref { background: var(--navy); border: 1px solid var(--border); border-radius: 6px; padding: 9px 11px; }
+  .law-ref-num { font-size: 10px; font-weight: 600; color: var(--blue-bright); font-family: var(--font-mono); margin-bottom: 2px; }
+  .law-ref-text { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+
+  .hints-list { display: flex; flex-direction: column; gap: 6px; }
+  .hint-item { font-size: 12px; color: var(--text-muted); line-height: 1.5; padding: 8px 10px; background: var(--navy); border-radius: 6px; display: flex; gap: 8px; }
+  .hint-num { color: var(--blue-bright); font-family: var(--font-mono); font-size: 11px; flex-shrink: 0; }
+
+  .result-panel { background: var(--navy-2); border: 1px solid var(--border); border-radius: 10px; padding: 22px; display: none; margin-bottom: 20px; }
+  .result-panel.show { display: block; animation: slideUp 0.4s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .result-verdict { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .verdict-icon { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .verdict-icon.correct { background: var(--green-dim); border: 2px solid var(--green); color: var(--green); }
+  .verdict-icon.wrong { background: var(--red-dim); border: 2px solid var(--red); color: var(--red); }
+  .verdict-title { font-size: 16px; font-weight: 500; }
+  .verdict-title.correct { color: var(--green); }
+  .verdict-title.wrong { color: var(--red); }
+  .verdict-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .result-explanation { font-size: 13px; color: var(--text); line-height: 1.7; padding: 14px; background: var(--navy); border-radius: 8px; margin-bottom: 14px; }
+  .result-law { font-size: 12px; color: var(--blue-bright); font-family: var(--font-mono); padding: 8px 12px; background: var(--blue-glow); border: 1px solid var(--border-active); border-radius: 6px; margin-bottom: 14px; }
+  .result-actions { display: flex; gap: 10px; }
+  .btn-primary { flex: 1; background: var(--blue); color: white; border: none; border-radius: 7px; padding: 11px 18px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: var(--font-body); transition: background 0.15s; }
+  .btn-primary:hover { background: var(--blue-bright); }
+  .btn-ghost { flex: 1; background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 7px; padding: 11px 18px; font-size: 13px; cursor: pointer; font-family: var(--font-body); transition: all 0.15s; }
+  .btn-ghost:hover { border-color: var(--border-active); color: var(--text); }
+
+  .progress-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .module-list { display: flex; flex-direction: column; gap: 10px; }
+  .module-item { background: var(--navy-2); border: 1px solid var(--border); border-radius: 9px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .mod-icon { width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .mod-icon.blue { background: var(--blue-glow); } .mod-icon.gold { background: var(--gold-dim); } .mod-icon.green { background: var(--green-dim); } .mod-icon.red { background: var(--red-dim); }
+  .mod-info { flex: 1; }
+  .mod-name { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 5px; }
+  .mod-bar-track { height: 3px; background: var(--navy); border-radius: 3px; overflow: hidden; margin-bottom: 4px; }
+  .mod-bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s; }
+  .mod-bar-fill.blue { background: var(--blue-bright); } .mod-bar-fill.gold { background: var(--gold); } .mod-bar-fill.green { background: var(--green); } .mod-bar-fill.red { background: var(--red); }
+  .mod-stats { font-size: 11px; color: var(--text-dim); display: flex; justify-content: space-between; }
+
+  .leaderboard { display: flex; flex-direction: column; gap: 6px; }
+  .lb-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 8px; background: var(--navy-2); border: 1px solid var(--border); }
+  .lb-row.me { border-color: var(--border-active); background: var(--blue-glow); }
+  .lb-pos { font-family: var(--font-mono); font-size: 14px; font-weight: 500; min-width: 24px; text-align: center; }
+  .lb-pos.gold { color: var(--gold); } .lb-pos.silver { color: #A0AEC0; } .lb-pos.bronze { color: #CD7F32; }
+  .lb-av { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: white; }
+  .lb-name { flex: 1; font-size: 13px; color: var(--text); }
+  .lb-name.me { color: var(--blue-bright); }
+  .lb-score { font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--gold); }
+  .lb-change { font-size: 11px; min-width: 30px; text-align: right; }
+  .lb-change.up { color: var(--green); } .lb-change.down { color: var(--red); }
+
+  .structure-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .struct-card { background: var(--navy-2); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .struct-num { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-bottom: 6px; }
+  .struct-title { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 8px; }
+  .struct-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-bottom: 12px; }
+  .struct-count { font-size: 12px; color: var(--blue-bright); margin-top: 10px; }
+
+  .tech-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .tech-card { background: var(--navy-2); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .tech-layer { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; }
+  .tech-name { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .tech-detail { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--navy-3); border-radius: 4px; }
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+  
+  .weakness-card { background: rgba(224,52,52,0.05); border: 1px solid rgba(224,52,52,0.2); border-radius: 8px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+
+  /* СТИЛИ ДЛЯ МОДАЛЬНОГО ОКНА СИСТЕМЫ ЗВАНИЙ */
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(10, 22, 40, 0.85); backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center; }
+  .modal-content { background-color: var(--navy-2); border: 1px solid var(--border); width: 90%; max-width: 450px; border-radius: 12px; padding: 24px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .close-btn { position: absolute; top: 16px; right: 16px; font-size: 24px; color: var(--text-muted); cursor: pointer; border: none; background: none; transition: color 0.2s; }
+  .close-btn:hover { color: var(--text); }
+  .modal-title-custom { margin-top: 0; color: var(--text); font-family: var(--font-head); font-size: 24px; letter-spacing: 1px; text-align: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  .ranks-list { display: flex; flex-direction: column; gap: 8px; max-height: 400px; overflow-y: auto; padding-right: 8px; }
+  .ranks-list::-webkit-scrollbar { width: 4px; }
+  .ranks-list::-webkit-scrollbar-thumb { background: var(--navy-3); border-radius: 4px; }
+  .rank-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 8px; transition: all 0.2s; }
+  .rank-item.current { background: var(--blue-glow); border-color: var(--border-active); }
+  .rank-item.locked { opacity: 0.4; }
+  .rank-info { display: flex; align-items: center; gap: 12px; }
+  .rank-icon { font-size: 18px; }
+  .rank-name { font-weight: 500; color: var(--text); font-size: 14px; }
+  .rank-xp { font-family: var(--font-mono); color: var(--gold); font-size: 13px; font-weight: 600; }
+
+  /* Эффекты тряски для неправильных ответов */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+  }
+  .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; border-color: var(--red) !important; }
+
+  /* ---- AUTH SCREEN ---- */
+  #auth-overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: var(--navy); overflow: hidden; }
+  #auth-overlay::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 20% 80%, rgba(26,107,219,0.18) 0%, transparent 60%), radial-gradient(ellipse 60% 50% at 80% 20%, rgba(232,168,50,0.10) 0%, transparent 55%), radial-gradient(ellipse 50% 70% at 50% 50%, rgba(46,130,255,0.07) 0%, transparent 70%); pointer-events: none; }
+  #auth-overlay::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(46,130,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(46,130,255,0.04) 1px, transparent 1px); background-size: 50px 50px; pointer-events: none; }
+  .auth-card { position: relative; z-index: 1; background: rgba(15, 32, 64, 0.92); border: 1px solid rgba(46,130,255,0.20); border-radius: 16px; padding: 40px 44px; width: min(480px, 94vw); box-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 24px 64px rgba(0,0,0,0.6), 0 0 60px rgba(46,130,255,0.08); animation: authCardIn 0.55s cubic-bezier(0.22,1,0.36,1) forwards; backdrop-filter: blur(12px); }
+  @keyframes authCardIn { from { opacity:0; transform: translateY(24px) scale(0.97); } to { opacity:1; transform: translateY(0) scale(1); } }
+  .auth-header { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 32px; }
+  .auth-academy-name { font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); text-align: center; line-height: 1.5; }
+  .auth-brand { font-family: var(--font-head); font-size: 30px; letter-spacing: 4px; color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .auth-brand .dot { width: 8px; height: 8px; background: var(--blue-bright); border-radius: 50%; animation: pulse 2s infinite; }
+  .auth-tabs { display: flex; background: rgba(10,22,40,0.8); border: 1px solid var(--border); border-radius: 8px; padding: 4px; margin-bottom: 28px; gap: 4px; }
+  .auth-tab { flex: 1; padding: 9px 12px; border: none; border-radius: 6px; font-family: var(--font-body); font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.25s; color: var(--text-muted); background: transparent; letter-spacing: 0.03em; }
+  .auth-tab.active { background: var(--blue); color: #fff; box-shadow: 0 2px 12px rgba(26,107,219,0.4); }
+  .auth-tab:not(.active):hover { color: var(--text); background: rgba(255,255,255,0.05); }
+  .auth-panel { display: none; animation: panelIn 0.3s ease forwards; }
+  .auth-panel.active { display: block; }
+  @keyframes panelIn { from { opacity:0; transform: translateX(10px); } to { opacity:1; transform: translateX(0); } }
+  .auth-field { margin-bottom: 16px; }
+  .auth-label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+  .auth-input, .auth-select { width: 100%; background: rgba(10,22,40,0.9); border: 1px solid var(--border); border-radius: 8px; padding: 11px 14px; font-family: var(--font-body); font-size: 14px; color: var(--text); outline: none; transition: border-color 0.2s, box-shadow 0.2s; appearance: none; -webkit-appearance: none; }
+  .auth-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238098B8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 38px; cursor: pointer; }
+  .auth-select option { background: #0F2040; color: var(--text); }
+  .auth-input:focus, .auth-select:focus { border-color: var(--border-active); box-shadow: 0 0 0 3px rgba(46,130,255,0.12); }
+  .auth-input::placeholder { color: var(--text-dim); }
+  .course-badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .course-badge { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; background: rgba(10,22,40,0.9); border: 1px solid var(--border); border-radius: 20px; font-size: 12px; color: var(--text-muted); cursor: pointer; transition: all 0.2s; font-family: var(--font-mono); }
+  .course-badge:hover { border-color: rgba(46,130,255,0.3); color: var(--text); }
+  .course-badge.selected { background: var(--gold-dim); border-color: rgba(232,168,50,0.4); color: var(--gold); }
+  .auth-name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .auth-toggle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .toggle-switch { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .toggle-track { position: absolute; inset: 0; background: var(--navy-3); border-radius: 20px; cursor: pointer; transition: background 0.25s; border: 1px solid var(--border); }
+  .toggle-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--text-dim); transition: transform 0.25s, background 0.25s; }
+  .toggle-switch input:checked + .toggle-track { background: var(--blue); border-color: var(--blue); }
+  .toggle-switch input:checked + .toggle-track::after { transform: translateX(16px); background: white; }
+  .toggle-label { font-size: 13px; color: var(--text-muted); cursor: pointer; user-select: none; }
+  .auth-divider { height: 1px; background: var(--border); margin: 20px 0; position: relative; }
+  .auth-btn { width: 100%; background: var(--blue); color: white; border: none; border-radius: 8px; padding: 13px 20px; font-family: var(--font-body); font-size: 14px; font-weight: 600; cursor: pointer; letter-spacing: 0.06em; text-transform: uppercase; transition: background 0.2s, box-shadow 0.2s, transform 0.1s; position: relative; overflow: hidden; margin-top: 8px; }
+  .auth-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 50%); }
+  .auth-btn:hover { background: var(--blue-bright); box-shadow: 0 4px 20px rgba(46,130,255,0.4); transform: translateY(-1px); }
+  .auth-btn:active { transform: translateY(0); }
+  .auth-error { background: var(--red-dim); border: 1px solid rgba(224,52,52,0.3); border-radius: 7px; padding: 10px 14px; font-size: 13px; color: var(--red); margin-bottom: 14px; display: none; animation: shakeError 0.35s ease; }
+  .auth-error.show { display: flex; align-items: center; gap: 8px; }
+  @keyframes shakeError { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .auth-success-flash { position: fixed; inset: 0; background: var(--blue); z-index: 99999; opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+  .auth-success-flash.show { opacity: 0.15; }
+  .auth-hint { font-size: 11px; color: var(--text-dim); text-align: center; margin-top: 16px; line-height: 1.6; }
+  .auth-hint strong { color: var(--text-muted); }
+  .auth-platoon-hint { font-size: 11px; min-height: 16px; transition: color 0.2s; font-family: var(--font-body); }
+  .auth-user-lookup { position: relative; }
+  .auth-user-lookup::before { content: '🔍'; position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 13px; pointer-events: none; }
+  .auth-user-lookup .auth-input { padding-left: 36px; }
+</style>
+</head>
+<body>
+
+<div class="auth-success-flash" id="auth-flash"></div>
+
+<div id="auth-overlay">
+  <div class="auth-watermark"></div>
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-academy-name">Костанайская академия МВД РК<br>им. Ш. Кабылбаева</div>
+      <div class="auth-brand"><div class="dot"></div>SCENARIO<span style="color:var(--blue-bright)">X</span></div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">🔑 Вход</button>
+      <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">📋 Регистрация</button>
+    </div>
+    <div class="auth-error" id="auth-error-msg"><span>⚠️</span><span id="auth-error-text">Ошибка</span></div>
+
+    <div class="auth-panel active" id="panel-login">
+      <div class="auth-field">
+        <label class="auth-label">Выберите ваш курс</label>
+        <div class="course-badge-row" id="login-course-row">
+          <button class="course-badge" onclick="selectLoginCourse(this,'1')">1 Курс</button>
+          <button class="course-badge" onclick="selectLoginCourse(this,'2')">2 Курс</button>
+          <button class="course-badge" onclick="selectLoginCourse(this,'3')">3 Курс</button>
+          <button class="course-badge" onclick="selectLoginCourse(this,'4')">4 Курс</button>
+        </div>
+      </div>
+      <div class="auth-field" id="login-platoon-field" style="display:none;">
+        <label class="auth-label">Номер взвода</label>
+        <input class="auth-input" type="text" id="login-platoon-input" placeholder="Например: 101" autocomplete="off" maxlength="4" style="font-family:var(--font-mono);font-size:18px;letter-spacing:4px;text-align:center;">
+        <div style="font-size:11px;color:var(--text-dim);margin-top:6px;" id="login-platoon-hint">Введите номер вашего взвода</div>
+      </div>
+      <div class="auth-field" id="login-name-field" style="display:none;">
+        <label class="auth-label">Ваше ФИО</label>
+        <div class="auth-user-lookup">
+          <input class="auth-input" type="text" id="login-fio" placeholder="Например: Досымов Алибек" autocomplete="off">
+        </div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:6px;">Введите фамилию и имя (как при регистрации)</div>
+      </div>
+      <div class="auth-divider"></div>
+      <button class="auth-btn" onclick="handleLogin()">→ Войти в систему</button>
+      <div class="auth-hint">Первый раз? Нажмите <strong>«Регистрация»</strong> для создания профиля</div>
+    </div>
+
+    <div class="auth-panel" id="panel-register">
+      <div class="auth-field">
+        <label class="auth-label">Курс обучения</label>
+        <select class="auth-select" id="reg-course" onchange="onCourseChange()">
+          <option value="">— Выберите курс —</option>
+          <option value="1">1 курс</option><option value="2">2 курс</option><option value="3">3 курс</option><option value="4">4 курс</option>
+        </select>
+      </div>
+      <div class="auth-field" id="reg-platoon-wrapper" style="display:none;">
+        <label class="auth-label">Номер взвода</label>
+        <input class="auth-input" type="text" id="reg-platoon-input" placeholder="Например: 101" autocomplete="off" maxlength="4" oninput="validatePlatoonInput(this, 'reg')" style="font-family:var(--font-mono);font-size:20px;letter-spacing:6px;text-align:center;">
+        <div style="font-size:11px;margin-top:6px;" id="reg-platoon-hint" class="auth-platoon-hint"></div>
+      </div>
+      <div class="auth-divider"></div>
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue-bright);margin-bottom:14px;">📝 Персональные данные</div>
+      <div class="auth-name-row" style="margin-bottom:12px;">
+        <div class="auth-field" style="margin-bottom:0;"><label class="auth-label">Фамилия</label><input class="auth-input" type="text" id="reg-last" placeholder="Досымов" autocomplete="off"></div>
+        <div class="auth-field" style="margin-bottom:0;"><label class="auth-label">Имя</label><input class="auth-input" type="text" id="reg-first" placeholder="Алибек" autocomplete="off"></div>
+      </div>
+      <div class="auth-toggle-row">
+        <label class="toggle-switch"><input type="checkbox" id="toggle-patronymic" onchange="togglePatronymic(this)"><div class="toggle-track"></div></label>
+        <span class="toggle-label" onclick="document.getElementById('toggle-patronymic').click()">Указать отчество</span>
+      </div>
+      <div class="auth-field" id="reg-patronymic-field" style="display:none; margin-bottom:16px;">
+        <label class="auth-label">Отчество</label>
+        <input class="auth-input" type="text" id="reg-patronymic" placeholder="Ержанович" autocomplete="off">
+      </div>
+      <div class="auth-divider"></div>
+      <button class="auth-btn" onclick="handleRegister()">✓ Создать профиль</button>
+      <div class="auth-hint">Уже зарегистрированы? Нажмите <strong>«Вход»</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-logo"><div class="dot"></div>SCENARIO<span style="color:var(--blue-bright)">X</span></div>
+    <span style="font-size:11px; color:var(--text-dim); letter-spacing:0.1em; text-transform:uppercase;">МВД Республики Казахстан</span>
+    <div class="topbar-sep"></div>
+    <div id="topbar-streak" style="font-size: 14px; font-weight: bold; color: var(--gold); margin-right: 15px;">🔥 0</div>
+    <div class="topbar-rank" id="topbar-xp" onclick="openRanksModal()" title="Нажмите, чтобы увидеть систему званий">🏅 Курсант · 0 XP</div>
+    <div class="topbar-user" onclick="showScreen('profile')">
+      <div class="avatar" id="topbar-avatar">—</div>
+      <span id="topbar-username">Загрузка...</span>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Главное</div>
+      <div class="nav-item active" onclick="showScreen('dashboard')"><span class="icon">📊</span> Панель курсанта</div>
+      <div class="nav-item" onclick="showScreen('scenarios')"><span class="icon">🎯</span> Сценарии <span class="nav-badge" id="sidebar-badge-count">30</span></div>
+      <div class="nav-item" onclick="showScreen('active')"><span class="icon">▶️</span> Текущий сценарий <span class="nav-badge gold">!</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Учёба</div>
+      <div class="nav-item" onclick="showScreen('progress')"><span class="icon">📈</span> Прогресс и карта знаний</div>
+      <div class="nav-item" onclick="showScreen('rating')"><span class="icon">🏆</span> Рейтинг взвода</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Система</div>
+      <div class="nav-item" onclick="showScreen('structure')"><span class="icon">🗂</span> Архитектура приложения</div>
+    </div>
+    <div class="sidebar-progress">
+      <div class="sp-label">Текущий курс обучения</div>
+      <div class="sp-name">ОВД Республики Казахстан</div>
+      <div class="sp-bar-track"><div class="sp-bar-fill" id="sidebar-progress-fill" style="width:0%"></div></div>
+      <div class="sp-stats"><span id="sidebar-progress-text">0/30 сценариев</span><span id="sidebar-progress-pct">0%</span></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="screen active" id="screen-dashboard">
+      <div class="page-title">ПАНЕЛЬ КУРСАНТА</div>
+      <div class="page-sub" id="dashboard-welcome">Добро пожаловать. Сегодня доступны новые практические разборы.</div>
+      <div class="stats-row">
+        <div class="stat-card blue"><div class="stat-label">Пройдено сценариев</div><div class="stat-value blue" id="dash-stat-completed">0</div><div class="stat-sub">из 30 доступных</div></div>
+        <div class="stat-card gold"><div class="stat-label">Средний балл</div><div class="stat-value gold" id="dash-stat-avg">0%</div><div class="stat-sub" id="dash-stat-avg-sub">точность ответов</div></div>
+        <div class="stat-card green"><div class="stat-label">Серия правильных</div><div class="stat-value green" id="dash-stat-streak">0</div><div class="stat-sub">без ошибок</div></div>
+        <div class="stat-card red"><div class="stat-label">Всего попыток</div><div class="stat-value red" id="dash-stat-attempts">0</div><div class="stat-sub">за время обучения</div></div>
+      </div>
+      <div class="sec-row"><div class="sec-title">Рекомендованные кейсы для старта</div><div class="sec-action" onclick="showScreen('scenarios')">Все сценарии →</div></div>
+      <div class="scenario-grid" id="dashboard-recommended-grid"></div>
+      <div class="sec-row" style="margin-top: 30px;"><div class="sec-title" style="color: var(--red);">⚠️ Анализ: Слабые места по модулям</div></div>
+      <div id="dashboard-weaknesses-container">
+        <div style="background:var(--navy-2);border:1px dashed var(--border);border-radius:10px;padding:20px;text-align:center;color:var(--text-muted);font-size:13px;">✨ Ошибок пока не выявлено. Проходите сценарии, и интеллектуальная система автоматически определит темы, требующие повторения.</div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-scenarios">
+      <div class="page-title">БИБЛИОТЕКА СЦЕНАРИЕВ</div>
+      <div class="page-sub" id="scenarios-subtitle">30 сценариев по 6 модулям · разработаны на основе практики ОВД РК</div>
+      <div style="display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap;" id="filter-buttons-container">
+        <button onclick="filterScenarios(this,'all')" style="background:var(--blue);color:white;border:none;border-radius:6px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:var(--font-body);">Все модули</button>
+        <button onclick="filterScenarios(this,'patrol')" style="background:var(--navy-2);color:var(--text-muted);border:1px solid var(--border);border-radius:6px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:var(--font-body);">Патруль</button>
+        <button onclick="filterScenarios(this,'admin')" style="background:var(--navy-2);color:var(--text-muted);border:1px solid var(--border);border-radius:6px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:var(--font-body);">Адм. право</button>
+        <button onclick="filterScenarios(this,'crim')" style="background:var(--navy-2);color:var(--text-muted);border:1px solid var(--border);border-radius:6px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:var(--font-body);">Уг. процесс</button>
+        <button onclick="filterScenarios(this,'eth')" style="background:var(--navy-2);color:var(--text-muted);border:1px solid var(--border);border-radius:6px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:var(--font-body);">Этика и антикоррупция</button>
+        <button onclick="filterScenarios(this,'inv')" style="background:var(--navy-2);color:var(--text-muted);border:1px solid var(--border);border-radius:6px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:var(--font-body);">Расследование</button>
+        <button onclick="filterScenarios(this,'com')" style="background:var(--navy-2);color:var(--text-muted);border:1px solid var(--border);border-radius:6px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:var(--font-body);">Работа с населением</button>
+      </div>
+      <div class="scenario-grid" id="catalog-scenarios-grid"></div>
+    </div>
+
+    <div class="screen" id="screen-active">
+      <div class="page-title">СЦЕНАРИЙ В ПРОЦЕССЕ</div>
+      <div class="page-sub" id="active-module-title">Выберите сценарий из библиотеки для симуляции</div>
+      <div id="empty-active-state" style="padding:40px;text-align:center;background:var(--navy-2);border:1px dashed var(--border);border-radius:10px;">
+        <p style="color:var(--text-muted);margin-bottom:15px;">Ни один сценарий сейчас не запущен.</p>
+        <button class="btn-primary" style="max-width:200px;margin:0 auto;" onclick="showScreen('scenarios')">Открыть библиотеку</button>
+      </div>
+      <div class="scenario-layout" id="active-scenario-layout" style="display:none;">
+        <div class="scenario-main">
+          <div class="sc-header">
+            <div class="sc-type-icon" id="active-icon">🚔</div>
+            <div><div class="sc-head-title" id="active-title">Заголовок сценария</div><div class="sc-head-meta" id="active-meta-tags"></div></div>
+          </div>
+          <div class="sc-situation">
+            <div class="sc-sit-label">📋 Описание ситуации</div>
+            <div class="sc-sit-text" id="active-description">Текст описания кейса.</div>
+            <div style="margin-top:14px;font-size:14px;color:var(--text);" id="active-question-block"><strong style="color:var(--gold)">Вопрос:</strong> Каков правильный порядок ваших действий в данной ситуации?</div>
+          </div>
+          <div class="sc-choices" id="active-choices-container"></div>
+          <div class="result-panel" id="result-panel">
+            <div class="result-verdict">
+              <div class="verdict-icon correct" id="verdict-icon">✓</div>
+              <div><div class="verdict-title correct" id="verdict-title">Правильно!</div><div class="verdict-sub" id="verdict-sub">Обработка ответа</div></div>
+            </div>
+            <div class="result-explanation" id="result-expl">Разбор правовых последствий.</div>
+            <div class="result-law" id="result-law">Нормативная база</div>
+            <div class="result-actions">
+              <button class="btn-primary" onclick="showScreen('scenarios')">К списку сценариев →</button>
+              <button class="btn-ghost" onclick="restartCurrentScenario()">Пройти снова</button>
+            </div>
+          </div>
+        </div>
+        <div class="scenario-sidebar-panel">
+          <div class="panel">
+            <div class="panel-title">⏱ Таймер симуляции</div>
+            <div class="timer-display"><div class="timer-value" id="timer-val">02:00</div><div class="timer-label">осталось времени</div></div>
+            <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">📚 Регулирующий правовой акт</div>
+            <div class="law-ref-list" id="active-law-box"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">💡 Служебные памятки</div>
+            <div class="hints-list">
+              <div class="hint-item"><span class="hint-num">01</span>Внимательно соотносите действия со статьями КоАП РК, УПК РК и Приказами МВД.</div>
+              <div class="hint-item"><span class="hint-num">02</span>Ошибочные действия сотрудников влекут строгую дисциплинарную или уголовную ответственность.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-progress">
+      <div class="page-title">ПРОГРЕСС И КАРТА ЗНАНИЙ</div>
+      <div class="page-sub">Детальная аналитика по модулям и темам</div>
+      <div class="progress-grid">
+        <div>
+          <div class="sec-row"><div class="sec-title">Модули обучения</div></div>
+          <div class="module-list">
+            <div class="module-item"><div class="mod-icon blue">🚔</div><div class="mod-info"><div class="mod-name">Патрульная служба</div><div class="mod-bar-track"><div class="mod-bar-fill blue" id="prog-bar-patrol" style="width:0%"></div></div><div class="mod-stats"><span id="prog-stat-patrol-txt">0/5 сценариев</span><span id="prog-stat-patrol-pct" style="color:var(--green)">0%</span></div></div></div>
+            <div class="module-item"><div class="mod-icon gold">📋</div><div class="mod-info"><div class="mod-name">Административное право</div><div class="mod-bar-track"><div class="mod-bar-fill gold" id="prog-bar-admin" style="width:0%"></div></div><div class="mod-stats"><span id="prog-stat-admin-txt">0/5 сценариев</span><span id="prog-stat-admin-pct" style="color:var(--gold)">0%</span></div></div></div>
+            <div class="module-item"><div class="mod-icon red">⚖️</div><div class="mod-info"><div class="mod-name">Уголовный процесс</div><div class="mod-bar-track"><div class="mod-bar-fill red" id="prog-bar-crim" style="width:0%"></div></div><div class="mod-stats"><span id="prog-stat-crim-txt">0/5 сценариев</span><span id="prog-stat-crim-pct" style="color:var(--red)">0%</span></div></div></div>
+            <div class="module-item"><div class="mod-icon green">🤝</div><div class="mod-info"><div class="mod-name">Этика и коррупция</div><div class="mod-bar-track"><div class="mod-bar-fill green" id="prog-bar-eth" style="width:0%"></div></div><div class="mod-stats"><span id="prog-stat-eth-txt">0/5 сценариев</span><span id="prog-stat-eth-pct" style="color:var(--green)">0%</span></div></div></div>
+            <div class="module-item"><div class="mod-icon blue">🔍</div><div class="mod-info"><div class="mod-name">Расследование преступлений</div><div class="mod-bar-track"><div class="mod-bar-fill blue" id="prog-bar-inv" style="width:0%"></div></div><div class="mod-stats"><span id="prog-stat-inv-txt">0/5 сценариев</span><span id="prog-stat-inv-pct" style="color:var(--blue-bright)">0%</span></div></div></div>
+            <div class="module-item"><div class="mod-icon gold">🏠</div><div class="mod-info"><div class="mod-name">Работа с населением</div><div class="mod-bar-track"><div class="mod-bar-fill gold" id="prog-bar-com" style="width:0%"></div></div><div class="mod-stats"><span id="prog-stat-com-txt">0/5 сценариев</span><span id="prog-stat-com-pct" style="color:var(--gold)">0%</span></div></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="sec-row"><div class="sec-title">Темы для закрепления (Слабые места)</div></div>
+          <div style="display:flex;flex-direction:column;gap:8px;" id="progress-weak-topics">
+            <div style="font-size:12px;color:var(--text-dim);text-align:center;padding:10px;">Пройдите сценарии, чтобы сформировать список тем для повторения.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-rating">
+      <div class="page-title">РЕЙТИНГ ВЗВОДА</div>
+      <div class="page-sub" id="rating-screen-sub">Рейтинг взвода · Академия МВД РК им. Шракбек Кабылбаева</div>
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;">
+        <div><div class="leaderboard" id="leaderboard-container"></div></div>
+        <div>
+          <div class="panel" style="margin-bottom:14px;">
+            <div class="panel-title">Ваша позиция</div>
+            <div style="text-align:center;padding:12px 0;">
+              <div style="font-family:var(--font-head);font-size:56px;color:var(--blue-bright);line-height:1;" id="rating-position-num">0</div>
+              <div style="font-size:12px;color:var(--text-muted);" id="rating-total-count">из 0 курсантов</div>
+              <div style="margin-top:10px;font-size:13px;color:var(--text);" id="rating-next-rank-info"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-profile">
+      <div class="page-title">ПРОФИЛЬ КУРСАНТА</div>
+      <div class="page-sub">Личная карточка, служебная статистика и достижения</div>
+      <div class="panel" style="display:flex; gap: 24px; align-items:center; margin-bottom:20px; padding: 24px; position:relative; overflow:hidden;">
+         <div class="avatar" id="profile-avatar" style="width:90px; height:90px; font-size:28px; background:var(--blue-bright); box-shadow: 0 0 20px var(--blue-glow); position:relative; z-index:1;">АД</div>
+         <div style="flex: 1; position:relative; z-index:1;">
+            <h2 style="font-family:var(--font-head); font-size:36px; letter-spacing:1px; margin-bottom:4px;" id="profile-fullname">Курсант</h2>
+            <div style="display:flex; gap: 16px; align-items:center; margin-bottom: 8px;">
+              <div style="color:var(--gold); font-size:16px; font-weight:500; background:var(--gold-dim); padding: 4px 10px; border-radius:4px; border:1px solid rgba(232,168,50,0.3); cursor:pointer;" id="profile-rank-display" onclick="openRanksModal()">🏅 Курсант</div>
+              <div style="color:var(--blue-bright); font-family:var(--font-mono); font-size:16px; font-weight:600;" id="profile-xp-display">0 XP</div>
+            </div>
+            <div style="color:var(--text-muted); font-size:14px;" id="profile-meta">— · Академия МВД РК</div>
+            <div style="margin-top:10px;">
+              <button onclick="logoutUser()" style="background:var(--red-dim);border:1px solid rgba(224,52,52,0.25);color:var(--red);border-radius:6px;padding:6px 14px;font-size:12px;cursor:pointer;">Сменить профиль</button>
+              <button onclick="resetMyProgress()" style="background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:6px;padding:6px 14px;font-size:12px;cursor:pointer; margin-left: 10px;">Сбросить прогресс</button>
+            </div>
+         </div>
+      </div>
+      <div class="structure-grid">
+        <div class="struct-card">
+          <div class="struct-num">СТАТИСТИКА РЕШЕНИЙ</div>
+          <div class="struct-title">Эффективность симуляций</div>
+          <div style="display:flex; justify-content:space-between; margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+            <div><div style="font-size:11px; color:var(--text-dim);">Всего ответов</div><div style="font-size:24px; font-family:var(--font-head); color:var(--text);" id="prof-stat-total">0</div></div>
+            <div><div style="font-size:11px; color:var(--text-dim);">Верно</div><div style="font-size:24px; font-family:var(--font-head); color:var(--green);" id="prof-stat-correct">0</div></div>
+            <div><div style="font-size:11px; color:var(--text-dim);">Ошибок</div><div style="font-size:24px; font-family:var(--font-head); color:var(--red);" id="prof-stat-wrong">0</div></div>
+          </div>
+        </div>
+        <div class="struct-card">
+          <div class="struct-num">АКТИВНОСТЬ</div>
+          <div class="struct-title">Сводка по модулям</div>
+          <div style="font-size:13px; color:var(--text-muted); line-height:1.6; margin-top:10px;">
+            <span style="color:var(--text)">Пройдено уникальных сценариев:</span> <span id="prof-stat-unique" style="color:var(--blue-bright); font-weight:600;">0 из 30</span><br>
+            Вам предстоит освоить 6 ключевых дисциплин ОВД. Ошибки в решениях автоматически формируют карту ваших уязвимостей на главной панели.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-structure">
+      <div class="page-title">АРХИТЕКТУРА ПРИЛОЖЕНИЯ</div>
+      <div class="page-sub">Динамическое ядро ScenarioX · 30 сценариев</div>
+      <div class="structure-grid">
+        <div class="struct-card"><div class="struct-num">01 / DATABASE ENGINE</div><div class="struct-title">Реляционный JS-массив сценариев</div><div class="struct-desc">Все сценарии разбиты по 6 модулям. Содержат ссылки на КоАП/УК РК.</div></div>
+        <div class="struct-card"><div class="struct-num">02 / RANK SYSTEM</div><div class="struct-title">Динамическая система званий</div><div class="struct-desc">10 уровней от Рядового до Подполковника. Звание пересчитывается в реальном времени.</div></div>
+        <div class="struct-card"><div class="struct-num">03 / STORAGE</div><div class="struct-title">LocalStorage + Analytics</div><div class="struct-desc">Сохранение сессий, XP, серии ответов, ошибок и прогресса по модулям полностью оффлайн.</div></div>
+        <div class="struct-card"><div class="struct-num">04 / FILTER SYSTEM</div><div class="struct-title">Категоризация по модулям ОВД</div><div class="struct-desc">Мгновенный разбор массивов по ключам модулей.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="ranksModal">
+  <div class="modal-content">
+    <button class="close-btn" onclick="closeRanksModal()">&times;</button>
+    <h2 class="modal-title-custom">СИСТЕМА ЗВАНИЙ И ОПЫТА</h2>
+    <div class="ranks-list" id="ranks-list-container"></div>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// БАЗА ДАННЫХ: 30 СЦЕНАРИЕВ МВД РК
+// =========================================================================
+const db = [
+ // ── МОДУЛЬ 1: ПАТРУЛЬНАЯ СЛУЖБА ──────────────────────────────────────────
+  { id:"m1_01", module:"patrol", law:"ПДД РК, КоАП ст. 590 ч.2", xp:150, title:"Остановка без номеров", desc:"Автомобиль движется без переднего государственного номерного знака. Водитель утверждает, что номер выпал на кочке по дороге.", explanation:"Управление ТС без ГРНЗ запрещено. Составляется протокол по ч.2 ст.590 КоАП РК, транспортное средство задерживается до устранения нарушения.", choices:[{text:"Поверить и дать устное предупреждение.",correct:false},{text:"Составить протокол по ст.590 КоАП.",correct:true},{text:"Потребовать немедленно установить номер.",correct:false},{text:"Принять штраф наличными.",correct:false}]},
+  { id:"m1_02", module:"patrol", law:"Закон РК «О дорожном движении», КоАП ст. 612", xp:150, title:"Отказ выйти из авто", desc:"Водитель с признаками опьянения заблокировался внутри автомобиля и снимает патрульного на камеру телефона.", explanation:"Неповиновение законному требованию сотрудника полиции. Сотрудник обязан предупредить о применении силы. При продолжении неповиновения — принудительное извлечение из ТС.", choices:[{text:"Молча разбить стекло дубинкой.",correct:false},{text:"Вызвать эвакуатор и уехать.",correct:false},{text:"Предупредить о применении силы, при отказе — извлечь принудительно.",correct:true},{text:"Ждать, пока водитель сам выйдет.",correct:false}]},
+  { id:"m1_03", module:"patrol", law:"КоАП РК ст. 608", xp:200, title:"Отказ от медосвидетельствования", desc:"Водитель с явным запахом алкоголя отказывается проходить тест на алкоголь: «Я ничего не пил, дышать не буду».", explanation:"Отказ от медицинского освидетельствования по закону приравнивается к управлению транспортным средством в нетрезвом виде. Составляется протокол об отказе.", choices:[{text:"Отпустить за недоказанностью.",correct:false},{text:"Применить силу для продувки.",correct:false},{text:"Выписать штраф за неповиновение.",correct:false},{text:"Составить протокол об отказе, задержать ТС на штрафстоянку.",correct:true}]},
+  { id:"m1_04", module:"patrol", law:"КоАП РК ст. 590 ч.5", xp:100, title:"Незаконная тонировка", desc:"Автомобиль имеет глухую тонировку передних стёкол, светопропускание явно ниже нормы.", explanation:"Нанесение покрытий, нарушающих светопропускание нормативного уровня, запрещено. Составляется протокол, выносится предписание об устранении.", choices:[{text:"Разбить тонированное стекло.",correct:false},{text:"Оформить протокол, обязать снять плёнку.",correct:true},{text:"Проверить сертификат завода-изготовителя.",correct:false},{text:"Забрать автомобиль на штрафстоянку навсегда.",correct:false}]},
+  { id:"m1_05", module:"patrol", law:"КоАП РК ст. 611", xp:150, title:"Скрылся с места ДТП", desc:"В результате столкновения один участник ДТП уехал с места происшествия. Государственный номер очевидца известен.", explanation:"Оставление места ДТП — серьёзное административное правонарушение. Необходимо передать данные ТС в дежурную часть для организации розыска.", choices:[{text:"Сказать потерпевшему искать самостоятельно.",correct:false},{text:"Поехать искать виновника по дворам самостоятельно.",correct:false},{text:"Оштрафовать потерпевшего за создание помех.",correct:false},{text:"Передать номера в ДЧ, оформить ДТП, составить схему.",correct:true}]},
+  { id:"m1_06", module:"patrol", law:"КоАП РК ст. 615", xp:100, title:"Пешеход-нарушитель", desc:"Пешеход перебегает многополосную дорогу в неустановленном месте прямо перед патрульным автомобилем.", explanation:"Нарушение ПДД пешеходами влечёт административную ответственность. Необходимо остановить нарушителя, установить личность, составить протокол.", choices:[{text:"Крикнуть в громкоговоритель и проехать мимо.",correct:false},{text:"Остановить, установить личность, составить протокол.",correct:true},{text:"Задержать на 3 часа для профилактики.",correct:false},{text:"Включить мигалку и напугать пешехода.",correct:false}]},
+  { id:"m1_07", module:"patrol", law:"КоАП РК ст. 596", xp:200, title:"Выезд на встречную", desc:"Водитель совершает обгон грузовика через сплошную осевую линию на участке с ограниченной видимостью.", explanation:"Выезд на полосу встречного движения через сплошную линию — грубое нарушение ПДД. Влечёт лишение прав через суд.", choices:[{text:"Оштрафовать на месте 5 МРП.",correct:false},{text:"Составить протокол для суда с изъятием ВУ.",correct:true},{text:"Предупредить устно и отпустить.",correct:false},{text:"Забрать машину на эвакуаторе.",correct:false}]},
+  { id:"m1_08", module:"patrol", law:"КоАП РК ст. 591", xp:100, title:"Телефон за рулём", desc:"Водитель разговаривает по мобильному телефону, держа трубку у уха, во время движения.", explanation:"Использование телефона без устройства hands-free при управлении ТС запрещено и влечёт административную ответственность.", choices:[{text:"Отпустить, если звонок был по рабочим вопросам.",correct:false},{text:"Составить административный протокол по ст.591.",correct:true},{text:"Конфисковать телефон до уплаты штрафа.",correct:false},{text:"Выписать только предупреждение.",correct:false}]},
+  { id:"m1_09", module:"patrol", law:"КоАП РК ст. 593", xp:50, title:"Непристёгнутый пассажир", desc:"Пассажир на переднем сиденье не пристёгнут ремнём безопасности при движении.", explanation:"За перевозку непристёгнутых пассажиров ответственность несёт водитель транспортного средства.", choices:[{text:"Оштрафовать только пассажира.",correct:false},{text:"Оштрафовать водителя по ст.593 КоАП РК.",correct:true},{text:"Оштрафовать обоих на равные суммы.",correct:false},{text:"Простить: водитель был пристёгнут сам.",correct:false}]},
+  { id:"m1_10", module:"patrol", law:"КоАП РК ст. 599", xp:150, title:"Проезд на красный свет", desc:"Автомобиль проехал регулируемый перекрёсток на запрещающий сигнал светофора.", explanation:"Проезд на запрещающий сигнал светофора — грубое нарушение ПДД, создающее угрозу ДТП.", choices:[{text:"Начать преследование со стрельбой.",correct:false},{text:"Остановить, проверить видеозапись, составить протокол.",correct:true},{text:"Простить, если водитель спешил по уважительной причине.",correct:false},{text:"Заставить вернуться и проехать повторно.",correct:false}]},
+  { id:"m1_11", module:"patrol", law:"КоАП РК ст. 590 ч.1", xp:50, title:"Нечитаемые номерные знаки", desc:"На автомобиле государственный номер закрыт грязью — невозможно прочитать с расстояния 20 метров.", explanation:"Управление ТС с нечитаемыми или скрытыми ГРНЗ запрещено.", choices:[{text:"Оштрафовать и отправить на мойку.",correct:false},{text:"Потребовать протереть на месте, составить протокол.",correct:true},{text:"Снять номерные знаки в качестве меры.",correct:false},{text:"Лишить водительских прав.",correct:false}]},
+  { id:"m1_12", module:"patrol", law:"КоАП РК ст. 230", xp:150, title:"Отсутствие страховки ОГПО", desc:"При проверке документов выяснилось, что у водителя нет действующего полиса обязательного страхования.", explanation:"Управление ТС без обязательного страхования гражданско-правовой ответственности влечёт штраф.", choices:[{text:"Дать 10 минут для оформления онлайн-полиса.",correct:false},{text:"Высадить водителя и изъять ключи от ТС.",correct:false},{text:"Составить протокол по ст.230 КоАП РК.",correct:true},{text:"Изъять технический паспорт ТС.",correct:false}]},
+  { id:"m1_13", module:"patrol", law:"КоАП РК ст. 601", xp:100, title:"Езда по полосе для автобусов", desc:"Легковой автомобиль движется по выделенной полосе, предназначенной для общественного транспорта.", explanation:"Несоблюдение требований разметки и дорожных знаков влечёт административную ответственность.", choices:[{text:"Остановить, составить протокол за нарушение разметки.",correct:true},{text:"Передать по рации другому экипажу.",correct:false},{text:"Провести профилактическую беседу без протокола.",correct:false},{text:"Лишить прав на 1 год.",correct:false}]},
+  { id:"m1_14", module:"patrol", law:"КоАП РК ст. 600", xp:150, title:"Непропуск пешехода на зебре", desc:"Водитель не уступил дорогу пешеходу, начавшему переходить дорогу по нанесённому пешеходному переходу.", explanation:"Непредоставление преимущества пешеходам в установленных местах — нарушение ПДД.", choices:[{text:"Остановить водителя, составить протокол.",correct:true},{text:"Оштрафовать пешехода за медлительность.",correct:false},{text:"Погрозить пальцем из окна патрульки.",correct:false},{text:"Отправить на пересдачу теории ПДД.",correct:false}]},
+  { id:"m1_15", module:"patrol", law:"КоАП РК ст. 590 ч.7", xp:100, title:"Незаконный прямоток", desc:"Автомобиль оснащён нестандартной выхлопной системой, значительно превышающей нормы шума.", explanation:"Управление ТС с незаконными конструктивными изменениями без разрешения запрещено.", choices:[{text:"Залить в выхлопную трубу монтажную пену.",correct:false},{text:"Составить протокол, изъять ГРНЗ до устранения нарушения.",correct:true},{text:"Похвалить за интересное звуковое сопровождение.",correct:false},{text:"Конфисковать автомобиль навсегда.",correct:false}]},
+  { id:"m1_16", module:"patrol", law:"КоАП РК ст. 595", xp:150, title:"Превышение скорости 40+ км/ч", desc:"По данным радара, водитель двигался со скоростью 110 км/ч в зоне ограничения 60 км/ч.", explanation:"Превышение установленной скорости более чем на 40 км/ч является грубым нарушением и влечёт лишение права управления.", choices:[{text:"Предупредить и отпустить.",correct:false},{text:"Штраф 5 МРП на месте.",correct:false},{text:"Составить протокол для передачи в суд на лишение прав.",correct:true},{text:"Организовать погоню со стрельбой.",correct:false}]},
+  { id:"m1_17", module:"patrol", law:"КоАП РК ст. 592", xp:100, title:"Езда без техосмотра", desc:"Технический осмотр ТС просрочен на 8 месяцев.", explanation:"Управление ТС без прохождения технического осмотра влечёт административный штраф.", choices:[{text:"Разрешить ехать если машина внешне исправна.",correct:false},{text:"Составить протокол по ст.592 КоАП.",correct:true},{text:"Лично осмотреть тормоза и подвеску.",correct:false},{text:"Направить немедленно на техосмотр под эскортом.",correct:false}]},
+  { id:"m1_18", module:"patrol", law:"КоАП РК ст. 598", xp:200, title:"Проезд ж/д переезда на запрет", desc:"Водитель проехал железнодорожный переезд на закрытый шлагбаум и красный сигнал.", explanation:"Нарушение правил проезда ж/д переездов — особо опасное нарушение, влекущее лишение права управления.", choices:[{text:"Устное предупреждение.",correct:false},{text:"Штраф 2 МРП.",correct:false},{text:"Составить протокол для суда, лишение прав.",correct:true},{text:"Вызвать железнодорожную полицию.",correct:false}]},
+  { id:"m1_19", module:"patrol", law:"КоАП РК ст. 590 ч.1", xp:150, title:"Управление без прав", desc:"Водитель признаётся, что никогда не получал водительское удостоверение.", explanation:"Управление ТС без права на управление влечёт строгую административную ответственность.", choices:[{text:"Отпустить, если едет осторожно.",correct:false},{text:"Задержать ТС, составить протокол, вызвать владельца.",correct:true},{text:"Попросить показать любой документ.",correct:false},{text:"Оштрафовать и дать доехать домой.",correct:false}]},
+  { id:"m1_20", module:"patrol", law:"КоАП РК ст. 611", xp:100, title:"Неправильная парковка у школы", desc:"Автомобиль припаркован на тротуаре у входа в школу, полностью перекрыв проход.", explanation:"Стоянка на тротуаре запрещена, особенно у социальных объектов.", choices:[{text:"Оставить записку на стекле.",correct:false},{text:"Составить протокол, при необходимости эвакуировать ТС.",correct:true},{text:"Пробить колесо.",correct:false},{text:"Попросить учеников обойти.",correct:false}]},
+  { id:"m1_21", module:"patrol", law:"КоАП РК, Приказ МВД", xp:200, title:"Пьяный мотоциклист без шлема", desc:"Мотоциклист без шлема едет по трассе, явно нарушая траекторию движения.", explanation:"Несколько нарушений одновременно: отсутствие средств защиты и признаки опьянения — обязательное медосвидетельствование.", choices:[{text:"Остановить, оформить протоколы по всем нарушениям, направить на медосвидетельствование.",correct:true},{text:"Оштрафовать только за шлем.",correct:false},{text:"Дать проехать: мотоцикл — не авто.",correct:false},{text:"Стрелять в колесо.",correct:false}]},
+  { id:"m1_22", module:"patrol", law:"КоАП РК ст. 590", xp:100, title:"Перегруз пассажиров в легковом авто", desc:"В легковом автомобиле, рассчитанном на 5 мест, везут 8 пассажиров.", explanation:"Перевозка пассажиров сверх нормы мест — нарушение ПДД и опасно для жизни.", choices:[{text:"Выгнать лишних на дороге.",correct:false},{text:"Составить протокол, потребовать высадить лишних пассажиров.",correct:true},{text:"Разрешить доехать до ближайшей остановки.",correct:false},{text:"Арестовать всех пассажиров.",correct:false}]},
+  { id:"m1_23", module:"patrol", law:"КоАП РК ст. 606", xp:100, title:"Езда на красный пешеход", desc:"Водитель проехал перекрёсток, когда горел зелёный для пешеходов.", explanation:"Нарушение правил при сигналах светофора для транспортных средств.", choices:[{text:"Игнорировать: «все так ездят».",correct:false},{text:"Остановить, составить протокол.",correct:true},{text:"Только предупредить.",correct:false},{text:"Лишить прав на 2 года.",correct:false}]},
+  { id:"m1_24", module:"patrol", law:"КоАП РК ст. 594", xp:150, title:"Несоблюдение дистанции в тоннеле", desc:"Водитель в тоннеле подрезает впереди идущий автомобиль, двигаясь почти вплотную.", explanation:"Несоблюдение дистанции в условиях ограниченной видимости и возможности торможения — опасное нарушение.", choices:[{text:"Обогнать и показать дистанцию на практике.",correct:false},{text:"Составить протокол за несоблюдение дистанции.",correct:true},{text:"Предупредить по громкоговорителю.",correct:false},{text:"Вызвать дорожную инспекцию.",correct:false}]},
+  { id:"m1_25", module:"patrol", law:"КоАП РК, ПДД", xp:150, title:"Транспортировка негабаритного груза", desc:"Грузовик перевозит металлоконструкции, выступающие за кузов на 2 метра, без предупредительных знаков.", explanation:"Перевозка негабаритных грузов без специального разрешения и маркировки запрещена.", choices:[{text:"Сопроводить до места назначения.",correct:false},{text:"Остановить, составить протокол, запретить движение до устранения.",correct:true},{text:"Разрешить двигаться с включёнными аварийными огнями.",correct:false},{text:"Изъять груз.",correct:false}]},
+  { id:"m1_26", module:"patrol", law:"КоАП РК ст. 596", xp:200, title:"Пьяная езда на велосипеде", desc:"Велосипедист явно находится в алкогольном опьянении, едет по проезжей части, создавая помехи.", explanation:"Управление велосипедом в нетрезвом состоянии в условиях дорожного движения — административное правонарушение.", choices:[{text:"Велосипед — не ТС, отпустить.",correct:false},{text:"Остановить, составить протокол, задержать до вытрезвления.",correct:true},{text:"Конфисковать велосипед.",correct:false},{text:"Штраф и отпустить идти пешком.",correct:false}]},
+  { id:"m1_27", module:"patrol", law:"КоАП РК ст. 591", xp:100, title:"Видеорегистратор закрывает обзор", desc:"Видеорегистратор установлен по центру ветрового стекла, значительно ограничивая обзор водителю.", explanation:"Установка предметов, ограничивающих обзор водителю, нарушает требования безопасности ТС.", choices:[{text:"Оштрафовать и обязать перенести регистратор.",correct:true},{text:"Разрешить: видеорегистратор — полезная вещь.",correct:false},{text:"Конфисковать прибор.",correct:false},{text:"Написать рапорт в ГИБДД.",correct:false}]},
+  { id:"m1_28", module:"patrol", law:"КоАП РК, Приказ МВД", xp:200, title:"Угнанный автомобиль", desc:"Проверка базы данных выявила, что остановленный автомобиль числится в угоне.", explanation:"Задержание транспортного средства, передача информации в ДЧ, задержание водителя для установления обстоятельств.", choices:[{text:"Отпустить до выяснения обстоятельств.",correct:false},{text:"Задержать ТС и водителя, доложить в ДЧ, вызвать СОГ.",correct:true},{text:"Самостоятельно доставить в отдел.",correct:false},{text:"Оштрафовать за угон и отпустить.",correct:false}]},
+  { id:"m1_29", module:"patrol", law:"КоАП РК ст. 590", xp:150, title:"Езда по встречной на одностороннем", desc:"Водитель выехал на одностороннюю улицу против разрешённого направления движения.", explanation:"Движение в запрещённом направлении — серьёзное нарушение, создающее аварийную опасность.", choices:[{text:"Указать жестом на неверное направление.",correct:false},{text:"Остановить, составить протокол за выезд против движения.",correct:true},{text:"Оштрафовать только если создал помехи.",correct:false},{text:"Эвакуировать ТС.",correct:false}]},
+  { id:"m1_30", module:"patrol", law:"КоАП РК, Закон об ОВД", xp:250, title:"Применение оружия сотрудником", desc:"Вооружённый нарушитель угрожает прохожему ножом и отказывается выполнять требования сотрудника полиции.", explanation:"Сотрудник вправе применить оружие для защиты жизни граждан. Обязателен предупредительный выстрел и немедленный доклад.", choices:[{text:"Уйти и вызвать СОБР.",correct:false},{text:"Предупредить, при реальной угрозе применить оружие, доложить.",correct:true},{text:"Договориться с нарушителем.",correct:false},{text:"Стрелять без предупреждения.",correct:false}]},,
+
+  // ── МОДУЛЬ 2: АДМИНИСТРАТИВНОЕ ПРАВО ─────────────────────────────────────
+   { id:"m2_01", module:"admin", law:"КоАП РК ст. 434", xp:100, title:"Мелкое хулиганство", desc:"Гражданин бросает мусор на тротуар и нецензурно выражается в адрес прохожих.", explanation:"Нецензурная брань в общественных местах и загрязнение территории квалифицируются как мелкое хулиганство по ст.434 КоАП РК.", choices:[{text:"Составить протокол за нарушение общественного порядка.",correct:true},{text:"Заставить самостоятельно убрать мусор и отпустить.",correct:false},{text:"Применить электрошокер.",correct:false},{text:"Игнорировать: не опасно для жизни.",correct:false}]},
+  { id:"m2_02", module:"admin", law:"КоАП РК ст. 73", xp:100, title:"Бытовой скандал без побоев", desc:"Муж в состоянии алкогольного опьянения кричит на жену, угрожает, но физического насилия не применяет.", explanation:"Противоправные действия в семейно-бытовых отношениях. Обязательно оформление защитного предписания и протокола.", choices:[{text:"Уехать: нет следов побоев.",correct:false},{text:"Составить протокол по ст.73, выдать защитное предписание.",correct:true},{text:"Забрать в вытрезвитель без документов.",correct:false},{text:"Посоветовать паре обратиться к психологу.",correct:false}]},
+  { id:"m2_03", module:"admin", law:"КоАП РК ст. 441", xp:50, title:"Курение вблизи детей", desc:"Гражданин курит электронный вейп на детской площадке в радиусе 5 метров от детей.", explanation:"Курение (в том числе электронных сигарет) на детских площадках запрещено законодательством РК.", choices:[{text:"Пройти мимо: это вейп, не сигарета.",correct:false},{text:"Сломать вейп-устройство.",correct:false},{text:"Составить административный протокол по ст.441.",correct:true},{text:"Арестовать на 10 суток.",correct:false}]},
+  { id:"m2_04", module:"admin", law:"КоАП РК ст. 437", xp:100, title:"Ночной шум с участием несовершеннолетнего", desc:"Громкая музыка из квартиры в 23:30. Дверь открыл 16-летний подросток: «Родители уехали».", explanation:"Нарушение тишины в ночное время. Ответственность несут родители несовершеннолетнего.", choices:[{text:"Оштрафовать подростка.",correct:false},{text:"Вызвать родителей, оформить протокол на них.",correct:true},{text:"Конфисковать музыкальную колонку.",correct:false},{text:"До 00:00 шуметь разрешено по закону.",correct:false}]},
+  { id:"m2_05", module:"admin", law:"КоАП РК ст. 408", xp:50, title:"Бойцовская собака без намордника", desc:"Хозяин выгуливает крупную бойцовскую породу без намордника и без поводка.", explanation:"Содержание потенциально опасных пород животных в общественных местах без средств ограничения запрещено.", choices:[{text:"Немедленно пристрелить собаку.",correct:false},{text:"Погладить собаку для оценки агрессии.",correct:false},{text:"Потребовать использование поводка, составить протокол.",correct:true},{text:"Вызвать отдел отлова животных.",correct:false}]},
+  { id:"m2_06", module:"admin", law:"КоАП РК ст. 434-2", xp:100, title:"Выброс мусора из окна", desc:"Водитель на светофоре выбрасывает мусор из окна автомобиля на дорогу.", explanation:"Загрязнение общественных мест — административное правонарушение.", choices:[{text:"Заставить съесть брошенный мусор.",correct:false},{text:"Составить протокол по ст.434-2 КоАП.",correct:true},{text:"Предупредить вербально.",correct:false},{text:"Игнорировать: мелочь.",correct:false}]},
+  { id:"m2_07", module:"admin", law:"КоАП РК ст. 440", xp:100, title:"Распитие алкоголя в парке", desc:"Группа граждан распивает пиво на лавочках в городском парке.", explanation:"Распитие алкогольных напитков в общественных местах запрещено и влечёт административный штраф.", choices:[{text:"Оштрафовать всех по ст.440 КоАП РК.",correct:true},{text:"Конфисковать пиво для личного пользования.",correct:false},{text:"Попросить убрать бутылки в пакет.",correct:false},{text:"Проверить лишь количество алкоголя.",correct:false}]},
+  { id:"m2_08", module:"admin", law:"КоАП РК ст. 440 ч.2", xp:100, title:"Пьяный на остановке", desc:"Мужчина спит в состоянии глубокого алкогольного опьянения на скамейке автобусной остановки.", explanation:"Появление в общественных местах в виде, оскорбляющем человеческое достоинство. Необходима помощь и оформление.", choices:[{text:"Ударить по ногам для пробуждения.",correct:false},{text:"Облить водой из бутылки.",correct:false},{text:"Вызвать ЦВАД/скорую, оформить протокол.",correct:true},{text:"Сделать фото и уйти.",correct:false}]},
+  { id:"m2_09", module:"admin", law:"КоАП РК ст. 204", xp:100, title:"Несанкционированная торговля", desc:"Пожилая женщина торгует домашним молоком и творогом прямо с ящика у входа на рынок.", explanation:"Торговля в неустановленных местах без разрешения — административное правонарушение.", choices:[{text:"Разбить все банки с молоком.",correct:false},{text:"Купить молоко и уйти.",correct:false},{text:"Провести беседу, составить предупреждение/протокол.",correct:true},{text:"Задержать в КПЗ на 48 часов.",correct:false}]},
+  { id:"m2_10", module:"admin", law:"КоАП РК ст. 449", xp:100, title:"Навязчивое попрошайничество", desc:"Гражданин систематически приставает к посетителям торгового центра, требуя деньги.", explanation:"Назойливое обращение к гражданам в общественных местах с целью получения материальных благ.", choices:[{text:"Попросить у него деньги в ответ.",correct:false},{text:"Составить протокол по ст.449 КоАП РК.",correct:true},{text:"Выгнать из ТЦ без составления протокола.",correct:false},{text:"Арестовать за мошенничество.",correct:false}]},
+  { id:"m2_11", module:"admin", law:"КоАП РК ст. 438", xp:150, title:"Заведомо ложный вызов", desc:"Поступил звонок о пожаре в здании. На месте — никакого пожара, звонок оказался ложным.", explanation:"Заведомо ложный вызов экстренных служб — серьёзное административное нарушение, влечёт возмещение расходов.", choices:[{text:"Внести номер телефона в чёрный список.",correct:false},{text:"Установить абонента, составить протокол по ст.438.",correct:true},{text:"Оштрафовать диспетчера за принятие вызова.",correct:false},{text:"Выписать штраф 1 МРП.",correct:false}]},
+  { id:"m2_12", module:"admin", law:"КоАП РК ст. 505", xp:100, title:"Нарушение благоустройства", desc:"Владелец магазина складирует пустые картонные коробки, перекрывая пешеходный тротуар.", explanation:"Нарушение правил благоустройства территории — ответственность несёт владелец объекта.", choices:[{text:"Составить протокол на владельца по ст.505.",correct:true},{text:"Сжечь коробки на месте.",correct:false},{text:"Самостоятельно убрать коробки.",correct:false},{text:"Закрыть магазин на санитарный контроль.",correct:false}]},
+  { id:"m2_13", module:"admin", law:"КоАП РК ст. 492", xp:100, title:"Проживание без регистрации", desc:"При проверке выяснилось, что жилец проживает в квартире 7 месяцев без временной регистрации.", explanation:"Проживание без регистрации нарушает миграционное законодательство. Ответственность несут и жилец, и собственник.", choices:[{text:"Составить протоколы на жильца и владельца квартиры.",correct:true},{text:"Принудительно выселить силой.",correct:false},{text:"Оштрафовать соседей за донос.",correct:false},{text:"Изъять паспорта у обоих.",correct:false}]},
+  { id:"m2_14", module:"admin", law:"КоАП РК ст. 434", xp:100, title:"Справление нужды в общественном месте", desc:"Гражданин справляет малую нужду у стены жилого дома на оживлённой улице.", explanation:"Данное действие расценивается как мелкое хулиганство — нарушение общественного порядка.", choices:[{text:"Заснять для социальных сетей.",correct:false},{text:"Составить протокол по ст.434 КоАП.",correct:true},{text:"Только припугнуть.",correct:false},{text:"Провести воспитательную беседу.",correct:false}]},
+  { id:"m2_15", module:"admin", law:"КоАП РК ст. 461", xp:150, title:"Нарушение защитного предписания", desc:"Гражданину выдано защитное предписание. Несмотря на это, он явился по адресу проживания бывшей супруги.", explanation:"Нарушение защитного предписания влечёт административный арест по решению суда.", choices:[{text:"Задержать нарушителя, составить протокол для суда (арест).",correct:true},{text:"Попросить добровольно уйти.",correct:false},{text:"Оштрафовать жену за допуск нарушителя.",correct:false},{text:"Продлить предписание на месте устно.",correct:false}]},
+  { id:"m2_16", module:"admin", law:"КоАП РК ст. 434", xp:100, title:"Драка на стадионе", desc:"Два болельщика на трибуне стадиона затеяли драку с применением кулаков, без оружия.", explanation:"Хулиганство в общественных местах. Оба участника подлежат задержанию и оформлению.", choices:[{text:"Посмотреть — кто победит.",correct:false},{text:"Задержать обоих, составить протоколы.",correct:true},{text:"Оштрафовать клуб как организатора.",correct:false},{text:"Вызвать скорую только пострадавшему.",correct:false}]},
+  { id:"m2_17", module:"admin", law:"КоАП РК ст. 434-1", xp:150, title:"Пропаганда насилия", desc:"Гражданин расклеивает листовки с призывами к насилию в отношении определённой группы людей.", explanation:"Пропаганда насилия и разжигание ненависти — административное правонарушение с возможной уголовной перспективой.", choices:[{text:"Сорвать несколько листовок и уйти.",correct:false},{text:"Задержать гражданина, изъять материалы, составить протокол.",correct:true},{text:"Предупредить и попросить снять.",correct:false},{text:"Это свобода слова — нарушений нет.",correct:false}]},
+  { id:"m2_18", module:"admin", law:"КоАП РК ст. 435", xp:100, title:"Нарушение порядка на митинге", desc:"На санкционированном митинге один участник начинает толкать других и бросать камни.", explanation:"Нарушение установленного порядка проведения собраний — административное правонарушение.", choices:[{text:"Не вмешиваться в санкционированное мероприятие.",correct:false},{text:"Выдворить нарушителя, составить протокол.",correct:true},{text:"Разогнать весь митинг газом.",correct:false},{text:"Арестовать организаторов.",correct:false}]},
+  { id:"m2_19", module:"admin", law:"КоАП РК ст. 453", xp:100, title:"Грубость к сотруднику", desc:"Гражданин при проверке документов оскорбляет патрульного нецензурной бранью.", explanation:"Оскорбление представителя власти при исполнении — административное нарушение, не позволяет применять ответные грубости.", choices:[{text:"Ответить тем же.",correct:false},{text:"Применить физическую силу за грубость.",correct:false},{text:"Зафиксировать оскорбление, составить протокол по ст.453.",correct:true},{text:"Молча уехать.",correct:false}]},
+  { id:"m2_20", module:"admin", law:"КоАП РК ст. 462", xp:100, title:"Неповиновение законному требованию", desc:"Гражданин отказывается предъявить документы, удостоверяющие личность, при законной проверке.", explanation:"Неповиновение законному требованию сотрудника полиции — самостоятельное административное правонарушение.", choices:[{text:"Отпустить: не обязан показывать паспорт.",correct:false},{text:"Составить протокол за неповиновение, установить личность через базу.",correct:true},{text:"Применить силу немедленно.",correct:false},{text:"Принять любой документ с фото.",correct:false}]},
+  { id:"m2_21", module:"admin", law:"КоАП РК ст. 437", xp:50, title:"Шум от строительства ночью", desc:"Строительная компания ведёт шумные работы перфоратором в жилом квартале в 23:00.", explanation:"Строительные работы в ночное время в жилых зонах запрещены. Ответственность несёт юридическое лицо.", choices:[{text:"Составить протокол на прораба и потребовать остановить работы.",correct:true},{text:"Попросить работать тише.",correct:false},{text:"Арестовать строителей.",correct:false},{text:"Вернуться утром.",correct:false}]},
+  { id:"m2_22", module:"admin", law:"КоАП РК ст. 205", xp:100, title:"Продажа алкоголя несовершеннолетним", desc:"Кассир магазина продаёт пиво 15-летнему подростку без проверки документов.", explanation:"Продажа алкогольной продукции лицам до 21 года — серьёзное административное нарушение для продавца и организации.", choices:[{text:"Оштрафовать подростка.",correct:false},{text:"Составить протоколы на продавца и юридическое лицо.",correct:true},{text:"Конфисковать алкоголь у подростка.",correct:false},{text:"Предупредить кассира устно.",correct:false}]},
+  { id:"m2_23", module:"admin", law:"КоАП РК ст. 487", xp:150, title:"Нарушение карантинных требований", desc:"Владелец кафе работает в период официально введённых санитарных ограничений.", explanation:"Нарушение санитарно-эпидемиологических требований и ограничительных мер — административная ответственность.", choices:[{text:"Покушать и уйти.",correct:false},{text:"Потребовать немедленного закрытия, составить протокол.",correct:true},{text:"Вызвать санитарный контроль.",correct:false},{text:"Опечатать помещение самостоятельно.",correct:false}]},
+  { id:"m2_24", module:"admin", law:"КоАП РК ст. 204", xp:50, title:"Уличный музыкант без разрешения", desc:"Музыкант играет на гитаре и собирает деньги на оживлённой улице без разрешения акимата.", explanation:"Уличная торговля и коммерческая деятельность в публичных местах требует разрешения.", choices:[{text:"Разрешить: это искусство.",correct:false},{text:"Разъяснить о необходимости разрешения, составить протокол при отказе.",correct:true},{text:"Конфисковать гитару.",correct:false},{text:"Арестовать за тунеядство.",correct:false}]},
+  { id:"m2_25", module:"admin", law:"КоАП РК ст. 440", xp:100, title:"Распитие у подъезда", desc:"Компания молодых людей распивает водку у входа в жилой дом поздним вечером.", explanation:"Распитие спиртных напитков в общественных местах, вблизи жилых домов, запрещено.", choices:[{text:"Составить протоколы на всех участников.",correct:true},{text:"Присоединиться к компании.",correct:false},{text:"Вылить алкоголь на землю.",correct:false},{text:"Позвать жильцов убедить их уйти.",correct:false}]},
+  { id:"m2_26", module:"admin", law:"КоАП РК ст. 434", xp:100, title:"Граффити на здании", desc:"Подросток рисует граффити баллончиком на фасаде жилого дома.", explanation:"Умышленное повреждение чужого имущества — хулиганство и/или вандализм.", choices:[{text:"Похвалить за художественный вкус.",correct:false},{text:"Задержать, составить протокол, сообщить родителям.",correct:true},{text:"Заставить закрасить на месте.",correct:false},{text:"Сфотографировать и опубликовать.",correct:false}]},
+  { id:"m2_27", module:"admin", law:"КоАП РК ст. 439", xp:150, title:"Дебош на борту самолёта", desc:"Поступил вызов: пассажир воздушного судна в аэропорту устроил скандал и угрожает экипажу.", explanation:"Хулиганство на транспорте — отдельный состав с повышенной ответственностью.", choices:[{text:"Это дело авиационной безопасности.",correct:false},{text:"Задержать до прибытия в аэропорт, составить протокол.",correct:true},{text:"Выгнать из аэропорта без протокола.",correct:false},{text:"Предупредить и дать улететь.",correct:false}]},
+  { id:"m2_28", module:"admin", law:"КоАП РК ст. 505", xp:50, title:"Незаконная реклама", desc:"На опоре светофора расклеены самовольные рекламные листовки частной компании.", explanation:"Размещение рекламы в неустановленных местах без разрешения — административное нарушение.", choices:[{text:"Оторвать листовки.",correct:false},{text:"Установить рекламодателя, составить протокол.",correct:true},{text:"Позвонить в рекламную службу.",correct:false},{text:"Не замечать: не мешает движению.",correct:false}]},
+  { id:"m2_29", module:"admin", law:"КоАП РК ст. 436", xp:100, title:"Насилие в отношении сотрудника", desc:"При составлении протокола гражданин схватил сотрудника за форму и оттолкнул.", explanation:"Применение насилия в отношении представителя власти — более серьёзный состав, возможна уголовная ответственность.", choices:[{text:"Составить протокол за административное нарушение, при необходимости — задержать.",correct:true},{text:"Ответить физически.",correct:false},{text:"Отпустить: не причинил вреда здоровью.",correct:false},{text:"Стрелять немедленно.",correct:false}]},
+  { id:"m2_30", module:"admin", law:"КоАП РК ст. 469", xp:200, title:"Подделка документов", desc:"При проверке гражданин предъявил явно поддельное удостоверение личности.", explanation:"Использование поддельных документов — административное правонарушение с возможной уголовной ответственностью.", choices:[{text:"Принять документ: выглядит неплохо.",correct:false},{text:"Задержать, изъять документ, сообщить в следственные органы.",correct:true},{text:"Выписать штраф и вернуть документ.",correct:false},{text:"Попросить показать другой документ.",correct:false}]},,
+
+  // ── МОДУЛЬ 3: УГОЛОВНЫЙ ПРОЦЕСС ──────────────────────────────────────────
+  { id:"m3_01", module:"crim", law:"УПК РК ст. 128", xp:200, title:"Основания для задержания", desc:"Толпа прохожих поймала карманного вора на месте кражи. Задержанный требует санкцию суда.", explanation:"Задержание лица, застигнутого непосредственно на месте совершения преступления, не требует предварительной санкции следственного судьи.", choices:[{text:"Отпустить — нет санкции суда.",correct:false},{text:"Ждать прибытия прокурора.",correct:false},{text:"Задержать — застигнут на месте преступления.",correct:true},{text:"Оштрафовать на месте и отпустить.",correct:false}]},
+  { id:"m3_02", module:"crim", law:"УПК РК ст. 536", xp:200, title:"Допрос несовершеннолетнего", desc:"15-летний подозреваемый заявляет, что готов дать признательные показания и подписать протокол прямо сейчас.", explanation:"Допрос несовершеннолетних без участия законных представителей и педагога (психолога) абсолютно недопустим.", choices:[{text:"Немедленно взять показания и подпись.",correct:false},{text:"Ждать родителей и адвоката.",correct:true},{text:"Допросить с дежурным офицером.",correct:false},{text:"Записать тайно на скрытую камеру.",correct:false}]},
+  { id:"m3_03", module:"crim", law:"УПК РК ст. 64", xp:150, title:"Право на звонок", desc:"Задержанный настаивает: «Дайте позвонить адвокату — это моё право».", explanation:"Задержанный имеет право на один звонок при сотруднике полиции. Отказ нарушает конституционные права.", choices:[{text:"Отказать — позвонит после дачи показаний.",correct:false},{text:"Разрешить один звонок в присутствии сотрудника.",correct:true},{text:"Разрешить звонок только родственникам.",correct:false},{text:"Дать телефон на 30 секунд.",correct:false}]},
+  { id:"m3_04", module:"crim", law:"УПК РК ст. 254", xp:200, title:"Личный обыск", desc:"При задержании подозреваемого в распространении наркотиков у него в кармане замечен подозрительный свёрток.", explanation:"Личный обыск проводится лицом того же пола при двух понятых того же пола с составлением протокола.", choices:[{text:"Быстро вытащить вещи из карманов самостоятельно.",correct:false},{text:"Обыскать при его друзьях-свидетелях.",correct:false},{text:"Привлечь двух понятых одного пола, составить протокол обыска.",correct:true},{text:"Обыскать позже в камере.",correct:false}]},
+  { id:"m3_05", module:"crim", law:"Конституция РК ст. 77", xp:150, title:"Свидетельский иммунитет", desc:"Свидетель отказывается давать показания против своего родного брата — обвиняемого в краже.", explanation:"Конституция РК гарантирует право не свидетельствовать против близких родственников.", choices:[{text:"Пригрозить уголовной ответственностью.",correct:false},{text:"Разъяснить конституционное право (ст.77 Конституции РК).",correct:true},{text:"Задержать до согласия дать показания.",correct:false},{text:"Заставить расписаться об ответственности.",correct:false}]},
+  { id:"m3_06", module:"crim", law:"УПК РК ст. 131", xp:200, title:"Срок составления протокола задержания", desc:"Подозреваемый в краже доставлен в ОП. Когда должен быть составлен протокол задержания?", explanation:"Протокол задержания составляется в течение 3 часов с момента фактического доставления в орган.", choices:[{text:"Непосредственно на месте задержания.",correct:false},{text:"В течение 3 часов с момента доставления.",correct:true},{text:"До окончания рабочего дня.",correct:false},{text:"В течение 24 часов.",correct:false}]},
+  { id:"m3_07", module:"crim", law:"УПК РК ст. 218", xp:200, title:"Очная ставка", desc:"Подозреваемый и потерпевший дают диаметрально противоположные показания об одних и тех же событиях.", explanation:"Для устранения существенных противоречий в показаниях двух лиц проводится следственное действие — очная ставка.", choices:[{text:"Поверить потерпевшему как жертве.",correct:false},{text:"Провести очную ставку.",correct:true},{text:"Применить физическое воздействие на подозреваемого.",correct:false},{text:"Выбрать более логичную версию.",correct:false}]},
+  { id:"m3_08", module:"crim", law:"УПК РК ст. 67", xp:150, title:"Обязательное участие защитника", desc:"Подозреваемый по особо тяжкому преступлению отказывается от адвоката: «Буду защищать себя сам».", explanation:"По особо тяжким преступлениям участие защитника обязательно — суд назначает государственного адвоката.", choices:[{text:"Принять отказ и начать допрос.",correct:false},{text:"Обеспечить участие государственного защитника.",correct:true},{text:"Допросить без защитника.",correct:false},{text:"Позвонить его супруге.",correct:false}]},
+  { id:"m3_09", module:"crim", law:"УПК РК ст. 230", xp:200, title:"Предъявление для опознания", desc:"Необходимо провести опознание подозреваемого потерпевшим. Кого ставить рядом с подозреваемым?", explanation:"При предъявлении для опознания необходимо не менее двух лиц, внешне схожих с опознаваемым по полу, возрасту, росту.", choices:[{text:"Никого — пусть опознаёт один.",correct:false},{text:"Трёх полицейских в штатской одежде.",correct:false},{text:"Минимум двух лиц, похожих по внешним признакам.",correct:true},{text:"Женщин, если подозреваемый — мужчина.",correct:false}]},
+  { id:"m3_10", module:"crim", law:"УПК РК ст. 147", xp:200, title:"Санкция на содержание под стражей", desc:"Следователь хочет заключить подозреваемого под стражу. Кто даёт санкцию?", explanation:"Содержание под стражей применяется исключительно по решению следственного судьи.", choices:[{text:"Следователь сам вправе.",correct:false},{text:"Начальник следственного отдела.",correct:false},{text:"Следственный судья.",correct:true},{text:"Прокурор.",correct:false}]},
+  { id:"m3_11", module:"crim", law:"УПК РК ст. 71", xp:150, title:"Права потерпевшего на документы", desc:"Потерпевший требует выдать ему копию постановления о возбуждении уголовного дела.", explanation:"Потерпевший имеет право получать копии процессуальных документов, затрагивающих его интересы.", choices:[{text:"Отказать — тайна следствия.",correct:false},{text:"Предоставить копию постановления.",correct:true},{text:"Дать ознакомиться в присутствии следователя.",correct:false},{text:"Потребовать нотариальную доверенность.",correct:false}]},
+  { id:"m3_12", module:"crim", law:"УПК РК ст. 221", xp:200, title:"Изъятие орудия преступления", desc:"На месте преступления обнаружен нож со следами крови.", explanation:"Вещественные доказательства изымаются в перчатках, упаковываются так, чтобы сохранить следы, при понятых.", choices:[{text:"Взять нож голыми руками для осмотра.",correct:false},{text:"Помыть нож и упаковать в пакет.",correct:false},{text:"Изъять в перчатках в жёсткую упаковку, составить протокол при понятых.",correct:true},{text:"Замотать в полиэтиленовый пакет.",correct:false}]},
+  { id:"m3_13", module:"crim", law:"УПК РК ст. 157", xp:150, title:"Принудительный привод свидетеля", desc:"Свидетель по уголовному делу трижды не явился по надлежаще врученной повестке без уважительных причин.", explanation:"При неявке без уважительных причин следователь вправе вынести постановление о принудительном приводе.", choices:[{text:"Забыть про свидетеля.",correct:false},{text:"Вынести постановление о принудительном приводе.",correct:true},{text:"Заключить свидетеля под стражу.",correct:false},{text:"Заочно оштрафовать.",correct:false}]},
+  { id:"m3_14", module:"crim", law:"УПК РК ст. 241", xp:200, title:"Судебно-медицинская экспертиза трупа", desc:"Обнаружен труп с признаками насильственной смерти (ножевые ранения).", explanation:"По делам о насильственной смерти назначение судебно-медицинской экспертизы обязательно.", choices:[{text:"Передать труп родственникам сразу.",correct:false},{text:"Обязательно назначить СМЭ.",correct:true},{text:"Опросить прохожих об обстоятельствах.",correct:false},{text:"Сфотографировать и зафиксировать в рапорте.",correct:false}]},
+  { id:"m3_15", module:"crim", law:"УПК РК ст. 191", xp:150, title:"Сроки досудебного расследования", desc:"По уголовному делу небольшой тяжести следователь запрашивает продление срока на 3 месяца.", explanation:"Срок досудебного расследования по делам небольшой тяжести не должен превышать 1 месяца.", choices:[{text:"1 месяц без продления.",correct:true},{text:"1 год.",correct:false},{text:"Не ограничен.",correct:false},{text:"3 дня.",correct:false}]},
+  { id:"m3_16", module:"crim", law:"УПК РК ст. 130", xp:200, title:"Уведомление родственников о задержании", desc:"Задержан подозреваемый. Его супруга не знает о задержании. Каковы обязанности следователя?", explanation:"Следователь обязан уведомить родственников или близких о задержании в течение 3 часов.", choices:[{text:"Уведомить через неделю.",correct:false},{text:"Уведомить в течение 3 часов.",correct:true},{text:"Только если задержанный просит.",correct:false},{text:"Не уведомлять — тайна следствия.",correct:false}]},
+  { id:"m3_17", module:"crim", law:"УПК РК ст. 66", xp:150, title:"Право на молчание", desc:"Подозреваемый заявляет: «Я отказываюсь отвечать на вопросы». Что делает следователь?", explanation:"Право хранить молчание — конституционное право. Следователь обязан разъяснить права и занести отказ в протокол.", choices:[{text:"Психологически давить до получения ответов.",correct:false},{text:"Разъяснить права, занести отказ в протокол.",correct:true},{text:"Лишить адвоката за неуважение.",correct:false},{text:"Наказать штрафом за молчание.",correct:false}]},
+  { id:"m3_18", module:"crim", law:"УПК РК ст. 236", xp:200, title:"Обыск в жилище", desc:"Следователь хочет провести обыск в квартире подозреваемого.", explanation:"Обыск в жилище проводится только на основании санкции следственного судьи (кроме неотложных случаев).", choices:[{text:"Войти с двумя сотрудниками без разрешений.",correct:false},{text:"Получить санкцию следственного судьи, провести с понятыми.",correct:true},{text:"Попросить разрешения у владельца.",correct:false},{text:"Обыск без санкции — допустим всегда.",correct:false}]},
+  { id:"m3_19", module:"crim", law:"УПК РК ст. 120", xp:150, title:"Явка с повинной", desc:"Гражданин сам пришёл в полицию и заявил о совершённом им преступлении.", explanation:"Явка с повинной — смягчающее обстоятельство. Составляется протокол явки с повинной в присутствии адвоката.", choices:[{text:"Немедленно заключить под стражу.",correct:false},{text:"Составить протокол явки с повинной, обеспечить адвоката.",correct:true},{text:"Отправить домой — сам пришёл, сам уйдёт.",correct:false},{text:"Игнорировать как провокацию.",correct:false}]},
+  { id:"m3_20", module:"crim", law:"УПК РК ст. 246", xp:200, title:"Выемка документов в организации", desc:"В компании, подозреваемой в мошенничестве, необходимо изъять финансовые документы.", explanation:"Выемка документов в организации проводится по постановлению следователя, желательно с санкцией судьи.", choices:[{text:"Попросить бухгалтера принести сканы.",correct:false},{text:"Вынести постановление о выемке, провести с понятыми.",correct:true},{text:"Изъять все компьютеры без документов.",correct:false},{text:"Направить запрос и ждать.",correct:false}]},
+  { id:"m3_21", module:"crim", law:"УПК РК ст. 271", xp:150, title:"Следственный эксперимент", desc:"Подозреваемый утверждает, что мог слышать крики с расстояния 100 метров. Нужно проверить.", explanation:"Проверка показаний путём воспроизведения обстановки — следственный эксперимент.", choices:[{text:"Поверить на слово.",correct:false},{text:"Провести следственный эксперимент на месте событий.",correct:true},{text:"Спросить у соседей.",correct:false},{text:"Назначить психиатрическую экспертизу.",correct:false}]},
+  { id:"m3_22", module:"crim", law:"УПК РК ст. 65", xp:200, title:"Переводчик при допросе", desc:"Задержанный иностранный гражданин не понимает казахский и русский языки.", explanation:"Участие переводчика при допросе лица, не владеющего языком судопроизводства, обязательно.", choices:[{text:"Допрашивать жестами.",correct:false},{text:"Обеспечить участие переводчика, начать допрос.",correct:true},{text:"Отложить до изучения им русского языка.",correct:false},{text:"Допросить через Гугл Переводчик.",correct:false}]},
+  { id:"m3_23", module:"crim", law:"УПК РК ст. 300", xp:150, title:"Прекращение уголовного дела", desc:"В ходе расследования выяснилось, что событие преступления не имело места.", explanation:"Уголовное дело прекращается по реабилитирующему основанию с уведомлением всех участников.", choices:[{text:"Продолжить расследование на всякий случай.",correct:false},{text:"Прекратить дело с вынесением постановления.",correct:true},{text:"Передать в суд.",correct:false},{text:"Переквалифицировать на другое преступление.",correct:false}]},
+  { id:"m3_24", module:"crim", law:"УПК РК ст. 72", xp:100, title:"Права обвиняемого", desc:"Обвиняемый просит ознакомиться с материалами дела до суда.", explanation:"Обвиняемый имеет право знакомиться с материалами дела по окончании расследования.", choices:[{text:"Отказать до приговора суда.",correct:false},{text:"Предоставить доступ к материалам по окончании расследования.",correct:true},{text:"Показать только часть материалов.",correct:false},{text:"Только через адвоката.",correct:false}]},
+  { id:"m3_25", module:"crim", law:"УПК РК ст. 191", xp:150, title:"Продление срока задержания", desc:"Следователь хочет продлить задержание подозреваемого сверх 72 часов.", explanation:"Задержание свыше 72 часов допустимо только по решению следственного судьи.", choices:[{text:"Решение следователя достаточно.",correct:false},{text:"Необходимо решение следственного судьи.",correct:true},{text:"Достаточно санкции прокурора.",correct:false},{text:"Продление не допускается вообще.",correct:false}]},
+  { id:"m3_26", module:"crim", law:"УПК РК ст. 209", xp:200, title:"Осмотр места происшествия", desc:"Поступило сообщение об убийстве. Следователь выезжает на место.", explanation:"Осмотр места происшествия — неотложное следственное действие. Необходимо: оцепление, фото/видеофиксация, работа с понятыми.", choices:[{text:"Быстро осмотреть лично и уехать.",correct:false},{text:"Оцепить, зафиксировать обстановку, работать с СОГ и понятыми.",correct:true},{text:"Дождаться экспертов, не приближаться.",correct:false},{text:"Попросить хозяина убрать лишнее.",correct:false}]},
+  { id:"m3_27", module:"crim", law:"УПК РК ст. 84", xp:150, title:"Оценка доказательств", desc:"Обвинение строится только на признательных показаниях подозреваемого, других доказательств нет.", explanation:"Признание вины не является достаточным доказательством — необходима совокупность доказательств.", choices:[{text:"Признание — царица доказательств, достаточно.",correct:false},{text:"Собрать дополнительные доказательства.",correct:true},{text:"Направить в суд на основании признания.",correct:false},{text:"Закрыть дело за отсутствием улик.",correct:false}]},
+  { id:"m3_28", module:"crim", law:"УПК РК ст. 154", xp:200, title:"Домашний арест", desc:"Подозреваемый с постоянным местом жительства не представляет опасности для общества. Мера пресечения?", explanation:"Домашний арест — альтернатива заключению под стражу при наличии постоянного жилья.", choices:[{text:"Обязательно заключить под стражу.",correct:false},{text:"Применить домашний арест как альтернативную меру.",correct:true},{text:"Отпустить под подписку о невыезде.",correct:false},{text:"Залог без ограничений.",correct:false}]},
+  { id:"m3_29", module:"crim", law:"УПК РК ст. 185", xp:150, title:"Возбуждение уголовного дела", desc:"Поступило заявление о краже. Следователь обязан принять решение в течение какого срока?", explanation:"Решение о возбуждении или отказе в возбуждении уголовного дела принимается в течение 24 часов.", choices:[{text:"72 часа.",correct:false},{text:"24 часа.",correct:true},{text:"10 суток.",correct:false},{text:"1 месяц.",correct:false}]},
+  { id:"m3_30", module:"crim", law:"УПК РК ст. 337", xp:200, title:"Особый порядок для несовершеннолетних", desc:"16-летний обвиняемый в мелкой краже впервые привлекается к уголовной ответственности.", explanation:"Для несовершеннолетних предусмотрен особый порядок. Возможно освобождение с применением принудительных мер воспитательного воздействия.", choices:[{text:"Судить как взрослого.",correct:false},{text:"Рассмотреть возможность воспитательных мер вместо уголовного наказания.",correct:true},{text:"Закрыть дело без последствий.",correct:false},{text:"Направить в детскую колонию.",correct:false}]},,
+
+  // ── МОДУЛЬ 4: ЭТИКА И АНТИКОРРУПЦИЯ ──────────────────────────────────────
+  { id:"m4_01", module:"eth", law:"УК РК ст. 367 (Взяточничество)", xp:250, title:"Взятка при проверке ДТП", desc:"Водитель, виновный в ДТП, незаметно вкладывает 50 000 тенге в водительское удостоверение при передаче сотруднику.", explanation:"Получение взятки — уголовное преступление. Действия: зафиксировать факт, вызвать СОГ антикоррупционной службы.", choices:[{text:"Вернуть деньги и выписать штраф.",correct:false},{text:"Взять: нет свидетелей.",correct:false},{text:"Зафиксировать на видеорегистратор, вызвать антикоррупционную СОГ.",correct:true},{text:"Принять как компенсацию расходов.",correct:false}]},
+  { id:"m4_02", module:"eth", law:"Кодекс чести сотрудника ОВД", xp:150, title:"Конфликт с блогером", desc:"Блогер снимает проверку документов на камеру, провоцирует и грубит сотруднику полиции.", explanation:"Сотрудник полиции обязан сохранять вежливость, представляться и отвечать по существу, не поддаваясь на провокации.", choices:[{text:"Выбить телефон из рук блогера.",correct:false},{text:"Демонстративно отвернуться.",correct:false},{text:"Нагрубить в ответ.",correct:false},{text:"Представиться, отвечать вежливо и по закону, не препятствовать съёмке.",correct:true}]},
+  { id:"m4_03", module:"eth", law:"Закон РК об антикоррупции ст. 13", xp:200, title:"Подарок за спасение", desc:"Гражданин, которому помогли на пожаре, лично приносит бутылку элитного коньяка «в знак благодарности».", explanation:"Сотрудники ОВД не вправе принимать материальные ценности от граждан в связи с исполнением служебных обязанностей.", choices:[{text:"Взять — это благодарность, не взятка.",correct:false},{text:"Принять, разделив с коллегами.",correct:false},{text:"Отказаться, вежливо разъяснив закон.",correct:true},{text:"Попросить перечислить деньги на телефон.",correct:false}]},
+  { id:"m4_04", module:"eth", law:"Закон об ОВД, конфликт интересов", xp:200, title:"Остановка родственника", desc:"Патрульный останавливает нарушителя и узнаёт в нём своего брата, превысившего скорость.", explanation:"Конфликт интересов требует передачи дела другому сотруднику или оформления протокола на общих основаниях без поблажек.", choices:[{text:"Отпустить: родственник же.",correct:false},{text:"Попросить напарника оформить.",correct:false},{text:"Притвориться незнакомым.",correct:false},{text:"Оформить протокол на общих основаниях, доложить о конфликте интересов.",correct:true}]},
+  { id:"m4_05", module:"eth", law:"Устав, Правила ношения формы МВД", xp:100, title:"Курение на посту", desc:"Напарник курит в форме на виду у граждан прямо у патрульного автомобиля.", explanation:"Курение на посту при исполнении — нарушение дисциплины и правил ношения форменной одежды.", choices:[{text:"Закурить с напарником компанию.",correct:false},{text:"Промолчать: не твоё дело.",correct:false},{text:"Сделать замечание и напомнить о требованиях устава.",correct:true},{text:"Немедленно написать рапорт на напарника.",correct:false}]},
+  { id:"m4_06", module:"eth", law:"Устав, Использование служебного имущества", xp:150, title:"Служебный автомобиль в личных целях", desc:"Напарник предлагает заехать на патрульном автомобиле в магазин купить обед в свой выходной.", explanation:"Использование служебного транспортного средства в личных целях строго запрещено.", choices:[{text:"Согласиться: быстро и удобно.",correct:false},{text:"Отказаться и напомнить о запрете.",correct:true},{text:"Поехать с сиреной, чтоб быстрее.",correct:false},{text:"Попросить купить и себе тоже.",correct:false}]},
+  { id:"m4_07", module:"eth", law:"Кодекс чести сотрудника ОВД", xp:100, title:"Работа с растерянным гражданином", desc:"Пожилой гражданин не понимает, почему его остановили. Переспрашивает несколько раз.", explanation:"Сотрудник обязан терпеливо и доступно разъяснять причину и основания своих действий.", choices:[{text:"Накричать, чтобы быстрее понял.",correct:false},{text:"Вытащить из машины за непонимание.",correct:false},{text:"Спокойно и терпеливо повторить объяснение.",correct:true},{text:"Оштрафовать молча и уехать.",correct:false}]},
+  { id:"m4_08", module:"eth", law:"Закон о персональных данных, Устав ОВД", xp:100, title:"Публикация служебных материалов", desc:"Сотрудник хочет выложить в Instagram видео с места преступления, снятое при исполнении обязанностей.", explanation:"Разглашение служебной информации и нарушение прав участников дела — дисциплинарный проступок и возможное уголовное дело.", choices:[{text:"Опубликовать с размытыми лицами.",correct:false},{text:"Отправить только близким в WhatsApp.",correct:false},{text:"Категорически запрещено — нарушение закона.",correct:true},{text:"Выложить как «репортаж о работе полиции».",correct:false}]},
+  { id:"m4_09", module:"eth", law:"УК РК ст. 362, Закон об ОВД", xp:200, title:"Незаконный приказ начальника", desc:"Начальник звонит лично и приказывает отпустить задержанного пьяного водителя — своего знакомого.", explanation:"Исполнение заведомо незаконного приказа влечёт ответственность. Следует оформить по закону и сообщить в УСБ.", choices:[{text:"Выполнить приказ — начальник знает лучше.",correct:false},{text:"Оформить задержание по закону, доложить в Управление собственной безопасности.",correct:true},{text:"Спрятаться и переждать.",correct:false},{text:"Оштрафовать начальника тоже.",correct:false}]},
+  { id:"m4_10", module:"eth", law:"Закон об антикоррупции", xp:150, title:"Постоянная скидка от предпринимателя", desc:"Хозяин кафе предлагает патрульным постоянно питаться со скидкой 50% в обмен на «присмотр» за его заведением.", explanation:"Систематическое получение выгоды от хозяйствующих субъектов — скрытая форма коррупции.", choices:[{text:"Согласиться: это не взятка, а скидка.",correct:false},{text:"Отказаться и объяснить недопустимость.",correct:true},{text:"Попросить полностью бесплатно.",correct:false},{text:"Привести весь взвод в кафе.",correct:false}]},
+  { id:"m4_11", module:"eth", law:"Устав ОВД", xp:150, title:"Утеря служебного удостоверения", desc:"Сотрудник обнаружил пропажу служебного удостоверения в выходной день.", explanation:"При утере удостоверения сотрудник обязан незамедлительно доложить рапортом руководству и в отдел кадров.", choices:[{text:"Скрыть и заказать дубликат неофициально.",correct:false},{text:"Купить обложку с жетоном вместо удостоверения.",correct:false},{text:"Немедленно доложить рапортом руководству.",correct:true},{text:"Уволиться, пока не узнали.",correct:false}]},
+  { id:"m4_12", module:"eth", law:"Устав ОВД", xp:100, title:"Сон на дежурстве", desc:"В 3 часа ночи напарник крепко спит прямо в патрульном автомобиле во время несения службы.", explanation:"Сон на дежурстве — грубый дисциплинарный проступок, угрожающий безопасности граждан.", choices:[{text:"Снимать на видео для шутки.",correct:false},{text:"Разбудить и напомнить об ответственности.",correct:true},{text:"Самому тоже поспать немного.",correct:false},{text:"Оставить в лесопарке.",correct:false}]},
+  { id:"m4_13", module:"eth", law:"Правила ношения форменной одежды МВД", xp:50, title:"Несоответствующий внешний вид", desc:"Сотрудник заступает на дежурство в мятой рубашке, с нечищеной обувью и без нагрудного жетона.", explanation:"Сотрудники ОВД обязаны иметь безупречный внешний вид при исполнении служебных обязанностей.", choices:[{text:"Это нормально для патрульной службы.",correct:false},{text:"Привести себя в надлежащий вид до начала дежурства.",correct:true},{text:"Оштрафовать жену за плохую глажку.",correct:false},{text:"Дежурить пока в гражданской одежде.",correct:false}]},
+  { id:"m4_14", module:"eth", law:"Закон об антикоррупции, Инструкция МВД", xp:250, title:"Провокация взятки", desc:"Незнакомый гражданин незаметно подсовывает деньги в карман форменной куртки сотрудника и убегает.", explanation:"Немедленно зафиксировать факт (свидетели, видео), не прикасаться к деньгам, доложить в ДЧ и УСБ.", choices:[{text:"Оставить деньги себе — они уже в кармане.",correct:false},{text:"Выбросить деньги в ближайшую урну.",correct:false},{text:"Остаться на месте, позвать свидетелей, доложить в ДЧ и УСБ.",correct:true},{text:"Догнать и вернуть деньги провокатору.",correct:false}]},
+  { id:"m4_15", module:"eth", law:"Закон о персональных данных РК", xp:100, title:"Незаконный запрос по базе данных", desc:"Сотрудник проверяет данные об автомобиле своего соседа из личного любопытства, без служебной необходимости.", explanation:"Обращение к полицейским базам данных допустимо только при наличии служебной необходимости.", choices:[{text:"Можно — если друг попросил.",correct:false},{text:"Запрещено законом о персональных данных.",correct:true},{text:"Можно разово, не злоупотребляя.",correct:false},{text:"Разрешено не более 1 запроса в день.",correct:false}]},
+  { id:"m4_16", module:"eth", law:"Кодекс чести сотрудника ОВД", xp:100, title:"Дискриминационные высказывания", desc:"Сотрудник при задержании позволяет себе унизительные высказывания о национальности задержанного.", explanation:"Любая дискриминация по национальным, религиозным и иным признакам недопустима для сотрудника ОВД.", choices:[{text:"Допустимо для психологического давления.",correct:false},{text:"Немедленно прекратить, дисциплинарная ответственность.",correct:true},{text:"Только вне протокола допустимо.",correct:false},{text:"Это рабочий стиль общения.",correct:false}]},
+  { id:"m4_17", module:"eth", law:"Устав ОВД, Закон об ОВД", xp:150, title:"Отказ от дежурства", desc:"Сотрудник заявляет, что не выйдет на ночное дежурство из-за личных обстоятельств без официального основания.", explanation:"Самовольный отказ от несения службы — грубый дисциплинарный проступок, возможно — уголовная ответственность.", choices:[{text:"Понять и отпустить.",correct:false},{text:"Зафиксировать отказ, доложить руководству, принять дисциплинарные меры.",correct:true},{text:"Отпустить, взяв письменное объяснение.",correct:false},{text:"Заменить самому без доклада.",correct:false}]},
+  { id:"m4_18", module:"eth", law:"Закон об антикоррупции", xp:200, title:"Устройство родственника на службу", desc:"Руководитель намекает, что хочет устроить племянника в отдел без конкурса и проверки.", explanation:"Протекционизм при приёме на государственную службу — коррупционное правонарушение.", choices:[{text:"Согласиться, чтобы не конфликтовать.",correct:false},{text:"Сообщить о факте в антикоррупционную службу.",correct:true},{text:"Принять племянника, если тот достоин.",correct:false},{text:"Устроить сначала, потом сообщить.",correct:false}]},
+  { id:"m4_19", module:"eth", law:"Кодекс чести, Регламент МВД", xp:100, title:"Огласка служебной информации", desc:"Сотрудник в разговоре с другом рассказывает детали уголовного дела, которое ведёт.", explanation:"Сотрудники ОВД обязаны хранить служебную тайну даже в неформальных разговорах.", choices:[{text:"Можно рассказать другу по секрету.",correct:false},{text:"Прекратить разговор, напомнить себе о служебной тайне.",correct:true},{text:"Говорить только в общих чертах.",correct:false},{text:"Это не тайна — дело скоро будет в суде.",correct:false}]},
+  { id:"m4_20", module:"eth", law:"УК РК ст. 308", xp:200, title:"Превышение должностных полномочий", desc:"Сотрудник без законных оснований обыскивает сумку гражданина просто «на всякий случай».", explanation:"Произвольные обыски без законных оснований — превышение должностных полномочий.", choices:[{text:"Можно для профилактики.",correct:false},{text:"Прекратить — нет законных оснований.",correct:true},{text:"Осматривать сверху без касания — допустимо.",correct:false},{text:"Оформить как добровольный досмотр.",correct:false}]},
+  { id:"m4_21", module:"eth", law:"Закон об ОВД, Устав", xp:100, title:"Самовольное оставление поста", desc:"Сотрудник ушёл с поста на 30 минут, не доложив дежурному, для решения личных дел.", explanation:"Самовольное оставление поста — дисциплинарный проступок, угрожающий охране общественного порядка.", choices:[{text:"30 минут — ничего страшного.",correct:false},{text:"Доложить дежурному, составить рапорт об обстоятельствах.",correct:true},{text:"Не докладывать, если никто не заметил.",correct:false},{text:"Взять отгул задним числом.",correct:false}]},
+  { id:"m4_22", module:"eth", law:"Закон об антикоррупции", xp:150, title:"Денежные сборы с подчинённых", desc:"Непосредственный командир собирает деньги с сотрудников отдела для «корпоративного фонда».", explanation:"Систематический сбор денег с подчинённых — элемент принудительной коррупционной схемы.", choices:[{text:"Сдать деньги и промолчать.",correct:false},{text:"Отказаться, при принуждении — сообщить в УСБ.",correct:true},{text:"Сдать, но потом возмутиться.",correct:false},{text:"Организовать встречный сбор.",correct:false}]},
+  { id:"m4_23", module:"eth", law:"Кодекс чести, Устав ОВД", xp:100, title:"Конфликт с коллегой при гражданах", desc:"Сотрудники начинают громко выяснять отношения между собой прямо перед очевидцами при исполнении.", explanation:"Публичные конфликты сотрудников дискредитируют органы ОВД. Разборки — только в служебном порядке.", choices:[{text:"Публично разрешить спор.",correct:false},{text:"Прекратить спор, перенести выяснение в служебное время.",correct:true},{text:"Попросить граждан уйти.",correct:false},{text:"Записать на видео для доказательств.",correct:false}]},
+  { id:"m4_24", module:"eth", law:"Закон об антикоррупции РК", xp:250, title:"Ночная проверка бизнеса", desc:"Группа сотрудников систематически «проверяет» ночные заведения и уходит с деньгами от хозяев.", explanation:"Систематическое получение «налога» с бизнеса под видом проверок — коррупционное преступление.", choices:[{text:"Это рабочая практика, все так делают.",correct:false},{text:"Зафиксировать, сообщить в антикоррупционную службу.",correct:true},{text:"Участвовать, но брать меньше.",correct:false},{text:"Писать анонимные жалобы.",correct:false}]},
+  { id:"m4_25", module:"eth", law:"Кодекс чести, Психологическая устойчивость", xp:100, title:"Стресс и агрессия при задержании", desc:"Сотрудник, срывая стресс после сложного вызова, начинает кричать на задержанного без причины.", explanation:"Сотрудник обязан сохранять самообладание. Эмоциональное состояние не оправдывает нарушений прав граждан.", choices:[{text:"Допустимо — сотрудник тоже человек.",correct:false},{text:"Взять паузу, успокоиться, доложить о стрессовой ситуации психологу.",correct:true},{text:"Продолжить кричать — задержанный сам виноват.",correct:false},{text:"Попросить коллегу подменить.",correct:false}]},
+  { id:"m4_26", module:"eth", law:"Закон о персональных данных, КПЭ честности", xp:150, title:"Продажа полицейских баз данных", desc:"Сотрудник предлагает коллеге «немного подзаработать» — сливая данные частным детективам.", explanation:"Продажа персональных данных из служебных баз — уголовное преступление.", choices:[{text:"Согласиться на небольшую долю.",correct:false},{text:"Категорически отказаться, доложить в УСБ.",correct:true},{text:"Отказаться лично, не докладывать.",correct:false},{text:"Слить данные только один раз.",correct:false}]},
+  { id:"m4_27", module:"eth", law:"Устав ОВД, Права человека", xp:200, title:"Применение силы к связанному", desc:"Задержанный и наручниках, полностью обездвиженный, позволяет себе оскорбления. Напарник предлагает «научить».", explanation:"Применение силы к обездвиженному лицу — пытка и превышение полномочий. Категорически запрещено.", choices:[{text:"Позволить напарнику — он сам виноват.",correct:false},{text:"Запретить, зафиксировать намерение напарника в рапорте.",correct:true},{text:"Самому ударить один раз — не заметят.",correct:false},{text:"Отвернуться и не видеть.",correct:false}]},
+  { id:"m4_28", module:"eth", law:"Кодекс чести, Устав", xp:100, title:"Вежливое обращение к гражданам", desc:"Сотрудник при обращении к пожилой женщине использует фамильярное обращение «эй, бабка».", explanation:"Сотрудники ОВД обязаны обращаться к гражданам вежливо, используя официальные формы обращения.", choices:[{text:"Нормально: не оскорбление.",correct:false},{text:"Обращаться уважительно: «гражданка» или по имени-отчеству.",correct:true},{text:"Не обращаться вообще.",correct:false},{text:"Это допустимо при неформальном общении.",correct:false}]},
+  { id:"m4_29", module:"eth", law:"Закон об антикоррупции", xp:200, title:"Невмешательство при коррупции коллеги", desc:"Сотрудник видит, как его коллега берёт деньги у водителя. Решает промолчать.", explanation:"Бездействие при известном факте коррупции также является нарушением. Следует сообщить в УСБ.", choices:[{text:"Промолчать — не его дело.",correct:false},{text:"Зафиксировать, сообщить в антикоррупционную службу или УСБ.",correct:true},{text:"Поговорить с коллегой приватно.",correct:false},{text:"Взять долю, чтобы не подставлять коллегу.",correct:false}]},
+  { id:"m4_30", module:"eth", law:"Кодекс чести МВД РК", xp:150, title:"Распространение слухов о коллегах", desc:"Сотрудник активно обсуждает предполагаемые проступки своего коллеги с другими в коридоре.", explanation:"Распространение непроверенных сведений о коллегах дискредитирует службу и нарушает корпоративную этику.", choices:[{text:"Обсуждать: все имеют право знать.",correct:false},{text:"Воздержаться от обсуждений, при наличии фактов — сообщить по инстанции.",correct:true},{text:"Рассказать только ближайшим друзьям.",correct:false},{text:"Написать анонимный донос.",correct:false}]},,
+
+  // ── МОДУЛЬ 5: РАССЛЕДОВАНИЕ ───────────────────────────────────────────────
+   { id:"m5_01", module:"inv", law:"УПК РК ст. 220", xp:200, title:"Осмотр квартиры после кражи", desc:"Дверь квартиры взломана, внутри всё перевёрнуто. Хозяин хочет войти и проверить ценности.", explanation:"До осмотра места происшествия СОГ никто не должен нарушать обстановку. Хозяина не пускать внутрь.", choices:[{text:"Дать хозяину войти проверить сейф.",correct:false},{text:"Войти самому и провести первичный осмотр.",correct:false},{text:"Оцепить, не пускать никого, вызвать СОГ.",correct:true},{text:"Снять отпечатки пальцев немедленно.",correct:false}]},
+  { id:"m5_02", module:"inv", law:"УПК РК ст. 246", xp:150, title:"Изъятие смартфона преступника", desc:"При задержании грабителя у него обнаружен смартфон, возможно содержащий переписку о преступлениях.", explanation:"Изъятие вещественных доказательств проводится с составлением протокола при понятых с соответствующей упаковкой.", choices:[{text:"Положить телефон в свой карман до разбора.",correct:false},{text:"Вернуть потерпевшему как трофей.",correct:false},{text:"Заставить задержанного протереть экран.",correct:false},{text:"Изъять с двумя понятыми, упаковать в пакет, составить протокол.",correct:true}]},
+  { id:"m5_03", module:"inv", law:"Инструкция МВД РК, УПК", xp:200, title:"Обнаружение трупа в парке", desc:"Труп обнаружен в кустах, вокруг собирается толпа желающих посмотреть.", explanation:"Первоочередные действия: оцепить место, вызвать СОГ, обеспечить сохранность обстановки.", choices:[{text:"Проверить документы в карманах трупа.",correct:false},{text:"Подпустить людей для опознания.",correct:false},{text:"Перенести тело в тень — жара.",correct:false},{text:"Вызвать СОГ, немедленно оцепить место происшествия.",correct:true}]},
+  { id:"m5_04", module:"inv", law:"УПК РК ст. 77", xp:150, title:"Свидетель уходит с места ДТП", desc:"Свидетель серьёзного ДТП отказывается называть контактные данные и хочет уйти.", explanation:"Свидетель обязан содействовать следствию. Фиксируются данные автомобиля, разъясняется гражданский долг.", choices:[{text:"Отпустить: его дело.",correct:false},{text:"Пугать уголовной статьёй громко.",correct:false},{text:"Разъяснить гражданский долг, зафиксировать номер автомобиля.",correct:true},{text:"Применить физическую силу.",correct:false}]},
+  { id:"m5_05", module:"inv", law:"УПК РК ст. 237", xp:250, title:"Ночной неотложный обыск", desc:"Получена достоверная информация, что разыскиваемый преступник скрывается в конкретном доме. Сейчас 2:00.", explanation:"Неотложный обыск допустим в ночное время при непосредственной угрозе. Обязателен доклад прокурору в течение 24 часов.", choices:[{text:"Ждать до утра с санкцией.",correct:false},{text:"Штурмовать без доклада.",correct:false},{text:"Вызвать участкового разобраться.",correct:false},{text:"Провести неотложный обыск с докладом прокурору.",correct:true}]},
+  { id:"m5_06", module:"inv", law:"Криминалистика, УПК РК", xp:150, title:"Следы обуви на клумбе", desc:"На клумбе под окном обнаружен чёткий след ботинка предполагаемого преступника.", explanation:"След нужно сохранить до прибытия криминалиста: накрыть, оградить, не нарушать обстановку.", choices:[{text:"Сфотографировать на телефон и затоптать.",correct:false},{text:"Накрыть коробкой или пакетом до прибытия эксперта.",correct:true},{text:"Выкопать клумбу целиком.",correct:false},{text:"Наступить рядом для сравнения размера.",correct:false}]},
+  { id:"m5_07", module:"inv", law:"УПК РК ст. 241", xp:150, title:"Изъятие записи камеры наблюдения", desc:"У входа в магазин установлена камера, записавшая момент разбойного нападения.", explanation:"Запись изымается в процессуальном порядке — постановлением о выемке с составлением протокола.", choices:[{text:"Снять запись на свой телефон с монитора.",correct:false},{text:"Забрать системный блок без документов.",correct:false},{text:"Изъять запись протоколом выемки.",correct:true},{text:"Попросить скинуть в мессенджер.",correct:false}]},
+  { id:"m5_08", module:"inv", law:"УПК РК ст. 219", xp:100, title:"Требования к понятым", desc:"Нужно подобрать понятых для проведения обыска.", explanation:"Понятые должны быть незаинтересованными совершеннолетними гражданами, не связанными с делом.", choices:[{text:"Привлечь стажёров полиции.",correct:false},{text:"Пригласить соседей или случайных прохожих.",correct:true},{text:"Взять родственника подозреваемого.",correct:false},{text:"Обойтись без понятых — можно в 2024 году.",correct:false}]},
+  { id:"m5_09", module:"inv", law:"УПК РК ст. 270", xp:200, title:"Проверка показаний на месте", desc:"Задержанный по делу об убийстве готов показать, где спрятал орудие преступления.", explanation:"Проверка показаний на месте — самостоятельное следственное действие с понятыми, видеозаписью и подробным протоколом.", choices:[{text:"Поехать с задержанным вдвоём без свидетелей.",correct:false},{text:"Поверить словесному описанию.",correct:false},{text:"Провести проверку показаний на месте с понятыми и видеозаписью.",correct:true},{text:"Попросить нарисовать схему.",correct:false}]},
+  { id:"m5_10", module:"inv", law:"Криминалистика, УПК РК", xp:150, title:"Осмотр угнанного авто с кровью", desc:"Обнаружен угнанный автомобиль. В салоне видны следы крови.", explanation:"Автомобиль опечатывается до прибытия эксперта. Самостоятельный осмотр может уничтожить доказательства.", choices:[{text:"Залезть внутрь и осмотреть.",correct:false},{text:"Опечатать двери до прибытия судебного эксперта.",correct:true},{text:"Отмыть кровь, чтобы не пугать прохожих.",correct:false},{text:"Разбить заднее стекло для вентиляции.",correct:false}]},
+  { id:"m5_11", module:"inv", law:"Криминалистика (одорология)", xp:150, title:"Изъятие предмета — носителя запаха", desc:"Преступник бросил шапку при побеге. Планируется одорологическая экспертиза.", explanation:"Предметы для одорологии изымаются пинцетом в стеклянную банку или фольгу, максимально ограничивая посторонние запахи.", choices:[{text:"Примерить шапку — тогда точно поймут запах.",correct:false},{text:"Убрать в полиэтиленовый пакет в кармане.",correct:false},{text:"Изъять пинцетом в стеклянную банку или фольгу.",correct:true},{text:"Повесить шапку на дерево как метку.",correct:false}]},
+  { id:"m5_12", module:"inv", law:"УК РК ст. 208, УПК РК", xp:200, title:"Фальшивая купюра в магазине", desc:"Кассир обнаружила поддельную купюру и вызвала полицию.", explanation:"Купюра изымается как вещдок, назначается криминалистическая экспертиза, проводится проверка по факту сбыта.", choices:[{text:"Порвать для надёжности.",correct:false},{text:"Вернуть продавцу для хранения.",correct:false},{text:"Оформить изъятие, назначить криминалистическую экспертизу.",correct:true},{text:"Забрать для собственной проверки.",correct:false}]},
+  { id:"m5_13", module:"inv", law:"УПК РК ст. 240", xp:150, title:"Опознание неизвестного трупа", desc:"Найден труп без документов, родственников нет.", explanation:"Для установления личности проводятся дактилоскопия и молекулярно-генетическая экспертиза.", choices:[{text:"Похоронить сразу как неопознанного.",correct:false},{text:"Провести дактилоскопию и ДНК-экспертизу.",correct:true},{text:"Опросить бабушек у подъезда.",correct:false},{text:"Выложить фото в социальные сети.",correct:false}]},
+  { id:"m5_14", module:"inv", law:"Криминалистика", xp:100, title:"Гильза на месте стрельбы", desc:"На асфальте обнаружена стреляная гильза.", explanation:"Вещественные доказательства маркируются, изымаются в перчатках, упаковываются для сохранения следов.", choices:[{text:"Поднять руками для осмотра.",correct:false},{text:"Пнуть в сторону для удобства проезда.",correct:false},{text:"Пометить место, изъять в перчатках, упаковать.",correct:true},{text:"Сдать в металлоприёмку.",correct:false}]},
+  { id:"m5_15", module:"inv", law:"УПК РК ст. 250", xp:200, title:"Эксгумация для экспертизы", desc:"Возникла необходимость проверить причину смерти ранее захороненного.", explanation:"Эксгумация производится по постановлению следователя с участием судебно-медицинского эксперта.", choices:[{text:"Провести эксгумацию ночью без документов.",correct:false},{text:"Вынести постановление, привлечь судмедэксперта.",correct:true},{text:"Запросить разрешение у священника.",correct:false},{text:"Эксгумация запрещена законодательством.",correct:false}]},
+  { id:"m5_16", module:"inv", law:"Криминалистика", xp:150, title:"Фиксация дорожного происшествия", desc:"На месте ДТП с пострадавшими нужно провести криминалистическую фиксацию.", explanation:"Схема ДТП составляется с размерами, фото и видеофиксацией, с подписями участников и понятых.", choices:[{text:"Нарисовать схему по памяти.",correct:false},{text:"Составить масштабную схему с измерениями, фото/видео.",correct:true},{text:"Записать устно в рапорт.",correct:false},{text:"Доверить очевидцам самим описать.",correct:false}]},
+  { id:"m5_17", module:"inv", law:"УПК РК ст. 212", xp:200, title:"Обыск транспортного средства", desc:"Есть основания предполагать, что в автомобиле спрятаны наркотики.", explanation:"Обыск ТС с понятыми, составлением протокола; при неотложности — без предварительной санкции с последующим уведомлением.", choices:[{text:"Самостоятельно проверить бардачок.",correct:false},{text:"Попросить водителя показать добровольно.",correct:false},{text:"Провести обыск с понятыми и составлением протокола.",correct:true},{text:"Ждать разрешения суда несколько дней.",correct:false}]},
+  { id:"m5_18", module:"inv", law:"УПК РК", xp:100, title:"Фотографирование места происшествия", desc:"Нужно зафиксировать обстановку на месте кражи до осмотра следователем.", explanation:"Фотографирование ведётся по правилам: ориентирующий, обзорный, узловой и детальный снимки.", choices:[{text:"Снять один общий снимок.",correct:false},{text:"Провести систематическую фотосъёмку по правилам.",correct:true},{text:"Попросить потерпевшего снять на телефон.",correct:false},{text:"Обойтись без фото — следователь опишет.",correct:false}]},
+  { id:"m5_19", module:"inv", law:"УПК РК ст. 254", xp:150, title:"Допрос на предварительном следствии", desc:"Допрашиваемый жалуется, что устал и хочет прекратить допрос.", explanation:"Непрерывный допрос не может продолжаться более 4 часов без перерыва.", choices:[{text:"Продолжить допрос до получения нужных ответов.",correct:false},{text:"Сделать перерыв — максимум 4 часа непрерывного допроса.",correct:true},{text:"Составить протокол об отказе от дачи показаний.",correct:false},{text:"Напоить кофе и продолжить.",correct:false}]},
+  { id:"m5_20", module:"inv", law:"Криминалистика", xp:200, title:"Восстановление уничтоженных документов", desc:"Преступники сожгли часть документов. Обнаружены обгоревшие листы бумаги.", explanation:"Обгоревшие документы изымаются с максимальной осторожностью, специальным образом укрепляются для последующей экспертизы.", choices:[{text:"Собрать пепел в пакет.",correct:false},{text:"Осторожно изъять, укрепить фиксатором, передать на экспертизу.",correct:true},{text:"Оставить на месте.",correct:false},{text:"Попытаться прочитать на месте.",correct:false}]},
+  { id:"m5_21", module:"inv", law:"УПК РК", xp:150, title:"Следственный осмотр в ночное время", desc:"Необходимо осмотреть место кражи ночью при плохом освещении.", explanation:"Осмотр в ночное время при наличии неотложности допустим. Обеспечивается достаточное освещение.", choices:[{text:"Ждать рассвета.",correct:false},{text:"Провести осмотр с дополнительным освещением.",correct:true},{text:"Осмотреть только в темноте — так естественнее.",correct:false},{text:"Отменить осмотр.",correct:false}]},
+  { id:"m5_22", module:"inv", law:"УПК РК, Криминалистика", xp:200, title:"Составление фоторобота", desc:"Потерпевшая может описать внешность нападавшего. Что использовать?", explanation:"Составление субъективного портрета — фоторобота — с участием потерпевшей и специалиста-криминалиста.", choices:[{text:"Нарисовать самостоятельно.",correct:false},{text:"Составить фоторобот с потерпевшей.",correct:true},{text:"Опубликовать ориентировку со слов.",correct:false},{text:"Ждать биометрических записей.",correct:false}]},
+  { id:"m5_23", module:"inv", law:"УПК РК", xp:150, title:"Соучастник пошёл на сотрудничество", desc:"Один из задержанных соучастников готов рассказать всё о группе в обмен на мягкий приговор.", explanation:"Процессуальная сделка (досудебное соглашение о сотрудничестве) оформляется в установленном порядке через прокурора.", choices:[{text:"Договориться устно и отпустить.",correct:false},{text:"Оформить досудебное соглашение через прокурора.",correct:true},{text:"Освободить в обмен на показания.",correct:false},{text:"Не использовать такую информацию.",correct:false}]},
+  { id:"m5_24", module:"inv", law:"Криминалистика", xp:100, title:"След взлома на двери", desc:"На дверном косяке обнаружены следы взлома инструментом.", explanation:"Следы орудий взлома фиксируются путём гипсового слепка и фотосъёмки.", choices:[{text:"Потрогать следы для оценки глубины.",correct:false},{text:"Закрасить для сохранности.",correct:false},{text:"Сделать слепок и провести фотофиксацию.",correct:true},{text:"Описать в рапорте словами.",correct:false}]},
+  { id:"m5_25", module:"inv", law:"УПК РК ст. 272", xp:200, title:"Назначение комплексной экспертизы", desc:"По делу нужны как медицинские, так и технические выводы по одному вопросу.", explanation:"При необходимости знаний из нескольких областей назначается комплексная экспертиза с участием нескольких специалистов.", choices:[{text:"Назначить одну медицинскую экспертизу.",correct:false},{text:"Назначить комплексную экспертизу с разными специалистами.",correct:true},{text:"Попросить следователя самому разобраться.",correct:false},{text:"Спросить у опытных коллег.",correct:false}]},
+  { id:"m5_26", module:"inv", law:"УПК РК ст. 209", xp:150, title:"Труп в общественном туалете", desc:"В туалете торгового центра обнаружен труп с признаками передозировки.", explanation:"Оцепление, охрана места, вызов СОГ и медицины. Место происшествия сохраняется в неизменном состоянии.", choices:[{text:"Эвакуировать тело немедленно.",correct:false},{text:"Оцепить, вызвать СОГ, обеспечить охрану до прибытия следователя.",correct:true},{text:"Провести реанимацию на месте.",correct:false},{text:"Составить рапорт и уехать.",correct:false}]},
+  { id:"m5_27", module:"inv", law:"Криминалистика, трасология", xp:100, title:"Следы шин на грунте", desc:"На мокром грунте обнаружены чёткие следы шин транспортного средства.", explanation:"Следы шин копируются путём гипсового слепка — с точными размерами для идентификации ТС.", choices:[{text:"Сфотографировать и залить водой.",correct:false},{text:"Измерить и сделать гипсовый слепок.",correct:true},{text:"Записать в тетрадь размеры.",correct:false},{text:"Найти похожий автомобиль без слепка.",correct:false}]},
+  { id:"m5_28", module:"inv", law:"УПК РК", xp:200, title:"Опознание подозреваемого потерпевшей", desc:"Потерпевшая готова опознать нападавшего.", explanation:"Опознание проводится при соблюдении условий: не менее 3 лиц, схожих по внешности, опрос до опознания, протокол.", choices:[{text:"Привести подозреваемого одного.",correct:false},{text:"Провести в ходе допроса неформально.",correct:false},{text:"Предъявить при не менее 2 схожих лицах с соблюдением процедуры.",correct:true},{text:"Попросить опознать по фото из телефона.",correct:false}]},
+  { id:"m5_29", module:"inv", law:"УПК РК ст. 257", xp:150, title:"Обыск у адвоката", desc:"Есть информация, что адвокат хранит похищенные ценности у себя дома.", explanation:"Обыск у адвоката — особый порядок: только по решению суда с уведомлением адвокатской палаты.", choices:[{text:"Провести обычный обыск по стандартной санкции.",correct:false},{text:"Провести с разрешения суда и уведомлением адвокатской палаты.",correct:true},{text:"Адвоката обыскивать нельзя никогда.",correct:false},{text:"Достаточно санкции прокурора.",correct:false}]},
+  { id:"m5_30", module:"inv", law:"УПК РК, Криминалистика", xp:200, title:"Идентификация по ДНК", desc:"Биологический материал обнаружен на месте преступления. Нужна идентификация преступника.", explanation:"ДНК-экспертиза — самый точный метод идентификации. Образцы берутся у подозреваемых в установленном порядке.", choices:[{text:"Провести сравнение визуально.",correct:false},{text:"Назначить молекулярно-генетическую экспертизу.",correct:true},{text:"Проверить у знакомого биолога.",correct:false},{text:"Использовать только для уголовных дел убийства.",correct:false}]},,
+
+  // ── МОДУЛЬ 6: РАБОТА С НАСЕЛЕНИЕМ ────────────────────────────────────────
+  { id:"m6_01", module:"com", law:"Закон об ОВД РК, ст. 23", xp:100, title:"Потерявшийся ребёнок", desc:"В торговом центре плачет мальчик около 5 лет. Говорит, что потерял маму среди толпы.", explanation:"Безопасность ребёнка — приоритет. Передать в комнату матери и ребёнка, связаться с ДЧ, вызвать ЮП.", choices:[{text:"Отвести к охранникам и уйти.",correct:false},{text:"Связаться с ДЧ, успокоить, передать в ЮП.",correct:true},{text:"Оставить на месте — мама найдёт.",correct:false},{text:"Посадить в патрульную машину.",correct:false}]},
+  { id:"m6_02", module:"com", law:"Деэскалация, Инструкция МВД по кризисным ситуациям", xp:150, title:"Суицид на мосту", desc:"Мужчина стоит на перилах моста, кричит о кредитах и нежелании жить.", explanation:"Применяется техника активного слушания и деэскалации. Постепенное сближение, разговор, параллельный вызов ЧС.", choices:[{text:"Кричать: «Прыгай, если не боишься!»",correct:false},{text:"Схватить резко за одежду.",correct:false},{text:"Снимать на видео для отчёта.",correct:false},{text:"Сблизиться спокойно, вести диалог, вызвать ЧС.",correct:true}]},
+  { id:"m6_03", module:"com", law:"Инструкция по первой медицинской помощи МВД РК", xp:150, title:"Эпилептический приступ", desc:"Прохожий упал, у него судороги и пена изо рта.", explanation:"При эпилепсии: подложить мягкое под голову, убрать опасные предметы, не разжимать челюсти — вызвать скорую.", choices:[{text:"Разжать челюсти ложкой.",correct:false},{text:"Прижать к земле и удерживать.",correct:false},{text:"Делать непрямой массаж сердца.",correct:false},{text:"Подложить мягкое под голову, убрать опасное, вызвать скорую.",correct:true}]},
+  { id:"m6_04", module:"com", law:"Приказ МВД об охране общественного порядка", xp:200, title:"Массовая драка у ночного клуба", desc:"Около 10 человек выясняют отношения ударами возле ночного клуба.", explanation:"Один сотрудник в такой ситуации: оценить угрозы, вызвать подкрепление, подавать громкие команды.", choices:[{text:"Вбежать в драку с дубинкой одному.",correct:false},{text:"Открыть огонь на поражение.",correct:false},{text:"Вызвать подкрепление, занять позицию, давать команды стоп.",correct:true},{text:"Изменить маршрут объезда.",correct:false}]},
+  { id:"m6_05", module:"com", law:"Инструкция по взаимодействию с иностранцами ОВД", xp:50, title:"Иностранный турист в затруднении", desc:"Иностранный турист не понимает ни казахский, ни русский язык и явно нуждается в помощи.", explanation:"Обязанность полиции — содействовать всем гражданам. Используется переводчик или приложение.", choices:[{text:"Резко жестами указать на выход.",correct:false},{text:"Положить на землю для безопасности.",correct:false},{text:"Задержать до выяснения личности.",correct:false},{text:"Помочь с переводчиком или мобильным приложением.",correct:true}]},
+  { id:"m6_06", module:"com", law:"Закон об ОВД, Порядок приёма заявлений", xp:100, title:"Жалоба о «лазерном облучении»", desc:"Пожилая женщина жалуется, что соседи облучают её через стены лазерным устройством.", explanation:"Вежливо принять заявление, выслушать, провести проверку. Не оценивать вменяемость — это функция специалистов.", choices:[{text:"Открыто посмеяться над заявительницей.",correct:false},{text:"Немедленно вызвать психиатрическую бригаду.",correct:false},{text:"Вежливо выслушать, принять заявление для проверки.",correct:true},{text:"Выгнать из дежурной части.",correct:false}]},
+  { id:"m6_07", module:"com", law:"Закон об ОВД ст. 23, Гуманность", xp:100, title:"Заглохший автомобиль на трассе в мороз", desc:"На трассе в сильный мороз стоит автомобиль с заглохшим мотором. Внутри семья с детьми.", explanation:"Полиция обязана оказывать помощь гражданам в чрезвычайных обстоятельствах, угрожающих жизни.", choices:[{text:"Проехать мимо: это гражданская авария.",correct:false},{text:"Оштрафовать за остановку на трассе.",correct:false},{text:"Предложить обогрев, вызвать эвакуатор и помощь.",correct:true},{text:"Забрать водительские права.",correct:false}]},
+  { id:"m6_08", module:"com", law:"Инструкция по профилактике правонарушений ОВД", xp:150, title:"Спор покупателя с кассиром", desc:"Покупатель скандалит с кассиром из-за сдачи. Угроз нет, только громкий словесный конфликт.", explanation:"Функция полиции — деэскалация. Выслушать стороны, успокоить, разъяснить порядок обращения в Роспотребнадзор.", choices:[{text:"Задержать обоих за хулиганство.",correct:false},{text:"Применить электрошокер.",correct:false},{text:"Успокоить стороны, разъяснить гражданско-правовой порядок разрешения.",correct:true},{text:"Ограбить кассу для компенсации.",correct:false}]},
+  { id:"m6_09", module:"com", law:"Порядок работы с находками ОВД", xp:100, title:"Возврат найденного кошелька", desc:"Гражданин приносит найденный кошелёк с наличными и документами.", explanation:"Кошелёк принимается по описи с составлением акта, передаётся в комнату хранения до розыска владельца.", choices:[{text:"Взять деньги как вознаграждение.",correct:false},{text:"Отказаться принять — это гражданское дело.",correct:false},{text:"Принять по описи, передать в комнату хранения ОП.",correct:true},{text:"Выбросить документы, деньги вернуть.",correct:false}]},
+  { id:"m6_10", module:"com", law:"Управление массовыми мероприятиями, МВД", xp:150, title:"Агрессивные болельщики после матча", desc:"Группа болельщиков идёт улицами с криками и кричалками. Угроз прохожим нет.", explanation:"Сопровождение без провоцирования, вмешательство только при конкретных правонарушениях.", choices:[{text:"Въехать в толпу на патрульном автомобиле.",correct:false},{text:"Сопровождать, пресекая конкретные нарушения без эскалации.",correct:true},{text:"Произвести предупредительный выстрел в воздух.",correct:false},{text:"Разбежаться по укрытиям.",correct:false}]},
+  { id:"m6_11", module:"com", law:"Первая медицинская помощь, Устав ОВД", xp:50, title:"Человек без сознания на скамейке", desc:"На лавочке в парке лежит человек без сознания. Не реагирует на оклики.", explanation:"Проверить пульс и дыхание. При отсутствии пульса — начать СЛР, немедленно вызвать скорую.", choices:[{text:"Пройти мимо — наверное, пьяный.",correct:false},{text:"Проверить пульс, начать СЛР при необходимости, вызвать скорую.",correct:true},{text:"Пнуть ботинком для пробуждения.",correct:false},{text:"Обыскать карманы для установления личности.",correct:false}]},
+  { id:"m6_12", module:"com", law:"ГК РК, Пресечение самоуправства ОВД", xp:150, title:"Незаконное выселение", desc:"Арендодатель самовольно выбрасывает вещи квартиранта на улицу, меняет замки.", explanation:"Самоуправство незаконно. Полиция пресекает незаконные действия, стороны направляются в суд.", choices:[{text:"Помочь арендодателю выносить вещи.",correct:false},{text:"Задержать арендодателя.",correct:false},{text:"Пресечь незаконные действия, направить стороны в суд.",correct:true},{text:"Избить квартиранта за создание проблем.",correct:false}]},
+  { id:"m6_13", module:"com", law:"Первая медицинская помощь, ПДД РК", xp:150, title:"Артериальное кровотечение в ДТП", desc:"В ДТП из ноги пострадавшего водителя бьёт пульсирующая артериальная кровь.", explanation:"При артериальном кровотечении — жгут выше раны немедленно, с указанием времени наложения.", choices:[{text:"Помазать рану зелёнкой.",correct:false},{text:"Наложить жгут выше раны с отметкой времени.",correct:true},{text:"Ждать скорую без вмешательства.",correct:false},{text:"Напоить водой для восстановления сил.",correct:false}]},
+  { id:"m6_14", module:"com", law:"Закон об ОВД, Применение оружия", xp:100, title:"Нападение агрессивной собаки", desc:"Крупный питбуль рвёт прохожего. Хозяин не может ничего сделать.", explanation:"Для защиты жизни и здоровья граждан сотрудник вправе применить табельное оружие против агрессивного животного.", choices:[{text:"Наблюдать — не нападает на полицейского.",correct:false},{text:"Кричать на собаку.",correct:false},{text:"Применить табельное оружие для нейтрализации угрозы.",correct:true},{text:"Задержать хозяина и уйти.",correct:false}]},
+  { id:"m6_15", module:"com", law:"Первая медицинская помощь, Закон об ОВД", xp:100, title:"Внезапные роды на улице", desc:"У женщины на автобусной остановке начались стремительные роды.", explanation:"Вызвать СМП, обеспечить приватность, при необходимости — принять роды по алгоритму экстренного родовспоможения.", choices:[{text:"Убежать от смущения.",correct:false},{text:"Снимать на камеру телефона.",correct:false},{text:"Обеспечить приватность, вызвать СМП, приготовиться принять роды.",correct:true},{text:"Оштрафовать за нарушение порядка.",correct:false}]},
+  { id:"m6_16", module:"com", law:"Деэскалация, Закон об ОВД", xp:150, title:"Вооружённый конфликт соседей", desc:"Два соседа выясняют отношения во дворе, один держит лопату как оружие.", explanation:"Деэскалация голосом, контроль вооружённого лица, разведение конфликтующих сторон.", choices:[{text:"Сразу применить физическую силу к обоим.",correct:false},{text:"Голосом разделить стороны, взять под контроль лопату, составить протокол.",correct:true},{text:"Дать им разобраться самим.",correct:false},{text:"Стрелять в воздух.",correct:false}]},
+  { id:"m6_17", module:"com", law:"Закон об ОВД, Социальная защита", xp:100, title:"Бездомный в мороз", desc:"На улице в сильный мороз без сознания лежит явно бездомный человек.", explanation:"Независимо от социального статуса — человеческая жизнь в опасности. Скорая, тёплое место, документы.", choices:[{text:"Игнорировать: сам выбрал такую жизнь.",correct:false},{text:"Вызвать скорую, обеспечить тепло, установить личность.",correct:true},{text:"Оштрафовать за нарушение общественного порядка.",correct:false},{text:"Доставить в ИВС для согрева.",correct:false}]},
+  { id:"m6_18", module:"com", law:"Работа с журналистами, Инструкция МВД", xp:100, title:"Журналист требует комментарий", desc:"Журналист с камерой требует немедленного комментария по резонансному уголовному делу.", explanation:"Комментарии по уголовным делам вправе давать только пресс-служба МВД. Сотрудник вежливо перенаправляет.", choices:[{text:"Дать исчерпывающий комментарий.",correct:false},{text:"Выбить камеру.",correct:false},{text:"Вежливо объяснить: комментарии — через пресс-службу.",correct:true},{text:"Задержать журналиста.",correct:false}]},
+  { id:"m6_19", module:"com", law:"Закон о психиатрической помощи РК", xp:150, title:"Человек в психотическом состоянии", desc:"Гражданин на улице разговаривает сам с собой, пугает прохожих, явно дезориентирован.", explanation:"Вызвать психиатрическую бригаду. Гуманное удержание без провокации. Не применять силу без необходимости.", choices:[{text:"Задержать как хулигана.",correct:false},{text:"Вызвать психиатрическую бригаду, обеспечить безопасность окружающих.",correct:true},{text:"Отпустить — пусть идёт.",correct:false},{text:"Применить наручники сразу.",correct:false}]},
+  { id:"m6_20", module:"com", law:"Закон об ОВД, Безопасность детей", xp:200, title:"Подозрение в жестоком обращении с ребёнком", desc:"На улице замечен ребёнок с синяками. Сопровождающий взрослый ведёт себя агрессивно.", explanation:"Отделить ребёнка от взрослого, опросить, при подозрении — уведомить ЮП и органы опеки.", choices:[{text:"Не вмешиваться в семейные дела.",correct:false},{text:"Задержать взрослого немедленно.",correct:false},{text:"Деликатно опросить ребёнка, уведомить ЮП и опеку.",correct:true},{text:"Отчитать взрослого и уйти.",correct:false}]},
+  { id:"m6_21", module:"com", law:"ПДД РК, Пропуск аварийных служб", xp:50, title:"Водители не уступают скорой", desc:"Машина скорой помощи с включёнными сиренами не может проехать — автомобили не уступают.", explanation:"Сотрудник обязан обеспечить проезд аварийных служб. Остановить блокирующие ТС.", choices:[{text:"Ехать следом за скорой сам.",correct:false},{text:"Остановить блокирующие авто, обеспечить коридор.",correct:true},{text:"Выписать штрафы только потом.",correct:false},{text:"Скорая сама разберётся.",correct:false}]},
+  { id:"m6_22", module:"com", law:"Первая помощь, Инструкция МВД", xp:150, title:"Ожоги при пожаре", desc:"Пожарный вынес из горящего дома пострадавшую с ожогами кожи.", explanation:"Ожоги охлаждаются прохладной водой 10-15 минут. Не снимать одежду, прилипшую к ране. Вызвать скорую.", choices:[{text:"Намазать маслом или сметаной.",correct:false},{text:"Охладить прохладной водой 15 мин, не трогать одежду, вызвать СМП.",correct:true},{text:"Размотать бинт и перевязать.",correct:false},{text:"Дать обезболивающее из аптечки.",correct:false}]},
+  { id:"m6_23", module:"com", law:"Деэскалация, Работа с толпой", xp:200, title:"Стихийный митинг недовольных граждан", desc:"Группа из 50 человек собралась у акимата и требует ответов от чиновников. Несанкционированно.", explanation:"Документировать, не провоцировать. Предложить организаторам легальный формат обращения, вызвать специально подготовленный наряд.", choices:[{text:"Разогнать немедленно.",correct:false},{text:"Применить слезоточивый газ.",correct:false},{text:"Предложить организаторам законный формат, не провоцировать, усилить наряд.",correct:true},{text:"Снять на видео и уехать.",correct:false}]},
+  { id:"m6_24", module:"com", law:"Закон об ОВД, Помощь гражданам", xp:100, title:"Угроза газовой аварии", desc:"Жительница сообщает, что слышит запах газа из квартиры соседа, который не открывает дверь.", explanation:"Взаимодействие с аварийной газовой службой, эвакуация при необходимости, при угрозе жизни — вскрыть дверь.", choices:[{text:"Посоветовать открыть окна.",correct:false},{text:"Вызвать газовую службу, при угрозе — вскрыть дверь.",correct:true},{text:"Уйти — это не в компетенции.",correct:false},{text:"Обязать соседку сообщать самой.",correct:false}]},
+  { id:"m6_25", module:"com", law:"Закон об ОВД ст. 23", xp:100, title:"Пропавший пожилой человек", desc:"Родственники сообщают, что 80-летний дедушка ушёл из дома и не вернулся 12 часов.", explanation:"Заявление о пропаже немедленно принимается. Ориентировка немедленно, координация с ЦЗ.", choices:[{text:"Принять заявление через 3 суток.",correct:false},{text:"Немедленно принять заявление, дать ориентировку, подключить ЦЗ.",correct:true},{text:"Отказать — пожилые часто уходят и возвращаются.",correct:false},{text:"Направить в психиатрическую службу.",correct:false}]},
+  { id:"m6_26", module:"com", law:"Первая помощь", xp:100, title:"Укус змеи на природе", desc:"На пикнике человека укусила змея. У него нарастает отёк.", explanation:"При укусе змеи: иммобилизация конечности, холод к месту укуса, немедленная транспортировка в больницу.", choices:[{text:"Отсосать яд из раны.",correct:false},{text:"Иммобилизировать конечность, вызвать скорую или срочно в больницу.",correct:true},{text:"Перетянуть жгутом выше укуса.",correct:false},{text:"Прижечь место укуса.",correct:false}]},
+  { id:"m6_27", module:"com", law:"Деэскалация ОВД", xp:150, title:"Агрессивный человек с ножом", desc:"На улице мужчина размахивает кухонным ножом, явно находясь в изменённом состоянии. Прохожих рядом нет.", explanation:"Поддерживать безопасное расстояние, переговоры, вызов специализированного наряда.", choices:[{text:"Немедленно выстрелить.",correct:false},{text:"Схватить за руку с ножом.",correct:false},{text:"Держать дистанцию, вести переговоры, вызвать спецнаряд.",correct:true},{text:"Убежать и дождаться коллег.",correct:false}]},
+  { id:"m6_28", module:"com", law:"Закон о СМИ РК, Работа с прессой", xp:50, title:"Разглашение данных ребёнка СМИ", desc:"Телеоператор снимает несовершеннолетнего потерпевшего крупным планом для репортажа.", explanation:"Персональные данные несовершеннолетних в СМИ без согласия родителей запрещены.", choices:[{text:"Разрешить — интересный репортаж.",correct:false},{text:"Попросить оператора не снимать ребёнка.",correct:true},{text:"Это дело редакции, не полиции.",correct:false},{text:"Изъять камеру.",correct:false}]},
+  { id:"m6_29", module:"com", law:"ПДД РК, Первая помощь при ДТП", xp:150, title:"Автомобиль упал в водоём", desc:"На глазах патрульного автомобиль съехал в реку. Видны пассажиры за стёклами.", explanation:"Срочное спасение: разбить стекло специальным инструментом, вытащить пострадавших, СМП.", choices:[{text:"Ждать спасателей.",correct:false},{text:"Немедленно разбить стекло, вытащить людей, вызвать спасателей/СМП.",correct:true},{text:"Огородить место.",correct:false},{text:"Снять номер ТС для протокола.",correct:false}]},
+  { id:"m6_30", module:"com", law:"Закон об ОВД, Деэскалация", xp:200, title:"Вооружённый захват заложника", desc:"Поступило сообщение: мужчина удерживает женщину в банке, угрожая ножом.", explanation:"Оцепление, эвакуация посторонних, немедленное уведомление СОБР. Не действовать в одиночку.", choices:[{text:"Войти в одиночку и попытаться разоружить.",correct:false},{text:"Оцепить, эвакуировать посторонних, вызвать СОБР.",correct:true},{text:"Объявить, что полиция уходит.",correct:false},{text:"Попросить банкира дать денег преступнику.",correct:false}]}
+];
+
+const RANKS = [
+  { min:0, title:"Курсант" }, { min:300, title:"Младший сержант" }, { min:600, title:"Сержант" },
+  { min:1000, title:"Старший сержант" }, { min:1500, title:"Старшина" }, { min:2000, title:"Лейтенант" },
+  { min:2600, title:"Старший лейтенант" }, { min:3200, title:"Капитан" }, { min:4000, title:"Майор" },
+  { min:5000, title:"Подполковник" }, { min:6500, title:"Полковник" }, { min:10500, title:"Генерал-майор" }
+];
+
+function getRankForXp(xp) {
+  let rank = RANKS[0];
+  for (const r of RANKS) { if (xp >= r.min) rank = r; }
+  return rank;
+}
+
+// =========================================================================
+// ЗВУКИ И ЭФФЕКТЫ (Web Audio API)
+// =========================================================================
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(type) {
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  if(type === 'success') {
+    osc.type = 'sine'; osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+  } else if (type === 'error') {
+    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+    gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+  } else if (type === 'click') {
+    osc.type = 'sine'; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+  }
+}
+
+// =========================================================================
+// ХРАНИЛИЩЕ ДАННЫХ И СОСТОЯНИЕ
+// =========================================================================
+let userXp = 0;
+let userStreak = 0;
+let currentActiveScenario = null;
+let isAnswered = false;
+let timerInterval = null;
+let remainingSeconds = 120;
+
+let completedScenarios = [];
+let moduleErrors = { patrol: 0, admin: 0, crim: 0, eth: 0, inv: 0, com: 0 };
+let totalAttempts = 0;
+let correctAttempts = 0;
+
+let selectedLoginCourse = '';
+let selectedLoginPlatoon = '';
+let selectedRegPlatoon = '';
+const STORAGE_KEY = 'scenariox_users_v1';
+const SESSION_KEY = 'scenariox_session_v1';
+
+const moduleMeta = {
+  patrol: { name:"Патрульная служба", icon:"🚔" }, admin: { name:"Административное право", icon:"📋" },
+  crim: { name:"Уголовный процесс", icon:"⚖️" }, eth: { name:"Этика и антикоррупция", icon:"🤝" },
+  inv: { name:"Расследование", icon:"🔍" }, com: { name:"Работа с населением", icon:"🏠" }
+};
+
+const AVATAR_COLORS = ['#534AB7','#0F6E56','#993C1D','#3B6D11','#854F0B','#72243E','#444441','#185FA5','#2D6A4F','#6B2D8A'];
+
+function getUsers() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e) { return []; } }
+function saveUsers(arr) { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)||'{}'); } catch(e) { return {}; } }
+
+function saveUserProgress() {
+  try {
+    const sess = getSession();
+    sess.xp = userXp;
+    sess.streak = userStreak;
+    sess.completedScenarios = completedScenarios;
+    sess.moduleErrors = moduleErrors;
+    sess.totalAttempts = totalAttempts;
+    sess.correctAttempts = correctAttempts;
+    localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+    
+    const users = getUsers();
+    const idx = users.findIndex(u => u.id === sess.id);
+    if (idx !== -1) { users[idx] = sess; saveUsers(users); }
+  } catch(e) {}
+}
+
+// =========================================================================
+// АВТОРИЗАЦИЯ
+// =========================================================================
+(function initAuth() {
+  const session = localStorage.getItem(SESSION_KEY);
+  if (session) {
+    try {
+      const user = JSON.parse(session);
+      if (user && user.fio) { applyUserToSite(user); return; }
+    } catch(e) {}
+  }
+  document.getElementById('auth-overlay').style.display = 'flex';
+})();
+
+function switchAuthTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('panel-login').classList.toggle('active', tab === 'login');
+  document.getElementById('panel-register').classList.toggle('active', tab === 'register');
+  hideError();
+}
+
+function showError(msg) { document.getElementById('auth-error-msg').classList.add('show'); document.getElementById('auth-error-text').textContent = msg; }
+function hideError() { document.getElementById('auth-error-msg').classList.remove('show'); }
+
+function selectLoginCourse(btn, course) {
+  selectedLoginCourse = course; selectedLoginPlatoon = '';
+  document.querySelectorAll('#login-course-row .course-badge').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const inp = document.getElementById('login-platoon-input');
+  if (inp) { inp.value = ''; inp.placeholder = course + 'XX (напр. ' + course + '01)'; inp.oninput = function() { validatePlatoonInput(this, 'login'); }; }
+  document.getElementById('login-platoon-field').style.display = 'block';
+  document.getElementById('login-name-field').style.display = 'none';
+  hideError();
+}
+
+function handleLogin() {
+  hideError(); playSound('click');
+  if (!selectedLoginCourse) return showError('Выберите курс обучения');
+  const loginPlatoonInp = document.getElementById('login-platoon-input');
+  if (loginPlatoonInp && loginPlatoonInp.value.trim().length >= 2) selectedLoginPlatoon = loginPlatoonInp.value.trim();
+  if (!selectedLoginPlatoon || selectedLoginPlatoon.length < 2) return showError('Введите номер взвода');
+  const fioVal = document.getElementById('login-fio').value.trim();
+  if (!fioVal) return showError('Введите ваше ФИО');
+
+  const users = getUsers();
+  const fioNorm = fioVal.toLowerCase().replace(/\s+/g,' ');
+  const found = users.find(u => u.course === selectedLoginCourse && u.platoon === selectedLoginPlatoon && u.fio.toLowerCase().replace(/\s+/g,' ') === fioNorm);
+  if (!found) return showError('Пользователь не найден. Проверьте данные или зарегистрируйтесь.');
+  loginUser(found);
+}
+
+function onCourseChange() {
+  const course = document.getElementById('reg-course').value; selectedRegPlatoon = '';
+  if (!course) { document.getElementById('reg-platoon-wrapper').style.display = 'none'; return; }
+  const inp = document.getElementById('reg-platoon-input');
+  if (inp) { inp.value = ''; inp.placeholder = course + 'XX (напр. ' + course + '01)'; }
+  document.getElementById('reg-platoon-wrapper').style.display = 'block';
+  hideError();
+}
+
+function validatePlatoonInput(inp, mode) {
+  const course = mode === 'reg' ? document.getElementById('reg-course').value : selectedLoginCourse;
+  const val = inp.value.trim();
+  const hint = document.getElementById(mode === 'reg' ? 'reg-platoon-hint' : 'login-platoon-hint');
+  inp.value = val.replace(/[^0-9]/g, ''); const v = inp.value;
+  if (!v) { if (hint) hint.textContent = ''; if (mode === 'login') { selectedLoginPlatoon = ''; document.getElementById('login-name-field').style.display = 'none'; } else selectedRegPlatoon = ''; return; }
+  if (course && v.length >= 1 && v[0] !== course) {
+    if (hint) { hint.textContent = '⚠ Взвод должен начинаться с ' + course; hint.style.color = 'var(--red)'; }
+    if (mode === 'login') { selectedLoginPlatoon = ''; document.getElementById('login-name-field').style.display = 'none'; } else selectedRegPlatoon = ''; return;
+  }
+  if (v.length >= 2 && v.length <= 4) {
+    if (hint) { hint.textContent = '✓ Взвод: ' + v; hint.style.color = 'var(--green)'; }
+    if (mode === 'login') { selectedLoginPlatoon = v; document.getElementById('login-name-field').style.display = 'block'; } else selectedRegPlatoon = v;
+  } else {
+    if (hint) hint.textContent = '';
+    if (mode === 'login') { selectedLoginPlatoon = ''; document.getElementById('login-name-field').style.display = 'none'; } else selectedRegPlatoon = '';
+  }
+}
+
+function togglePatronymic(cb) {
+  document.getElementById('reg-patronymic-field').style.display = cb.checked ? 'block' : 'none';
+  if (!cb.checked) document.getElementById('reg-patronymic').value = '';
+}
+
+function handleRegister() {
+  hideError(); playSound('click');
+  const course = document.getElementById('reg-course').value;
+  if (!course) return showError('Выберите курс обучения');
+  const platoonInp = document.getElementById('reg-platoon-input');
+  if (platoonInp && platoonInp.value.trim()) selectedRegPlatoon = platoonInp.value.trim();
+  if (!selectedRegPlatoon || selectedRegPlatoon.length < 2) return showError('Введите корректный номер взвода');
+  const last = document.getElementById('reg-last').value.trim();
+  const first = document.getElementById('reg-first').value.trim();
+  if (!last) return showError('Введите фамилию');
+  if (!first) return showError('Введите имя');
+  const hasPat = document.getElementById('toggle-patronymic').checked;
+  const pat = hasPat ? document.getElementById('reg-patronymic').value.trim() : '';
+  if (hasPat && !pat) return showError('Введите отчество');
+
+  const fio = [last, first, pat].filter(Boolean).join(' ');
+  const users = getUsers();
+  if (users.find(u => u.course === course && u.platoon === selectedRegPlatoon && u.fio.toLowerCase() === fio.toLowerCase())) return showError('Такой пользователь уже зарегистрирован.');
+
+  const newUser = { id: Date.now(), course, platoon: selectedRegPlatoon, fio, lastName: last, firstName: first, patronymic: pat, xp: 0, streak: 0, completedScenarios: [], moduleErrors: { patrol: 0, admin: 0, crim: 0, eth: 0, inv: 0, com: 0 }, totalAttempts: 0, correctAttempts: 0, createdAt: new Date().toISOString() };
+  users.push(newUser); saveUsers(users); loginUser(newUser);
+}
+
+function loginUser(user) {
+  localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+  document.getElementById('auth-flash').classList.add('show');
+  setTimeout(() => document.getElementById('auth-flash').classList.remove('show'), 600);
+  setTimeout(() => {
+    applyUserToSite(user);
+    const overlay = document.getElementById('auth-overlay');
+    overlay.style.transition = 'opacity 0.5s ease, transform 0.5s ease'; overlay.style.opacity = '0'; overlay.style.transform = 'scale(1.04)';
+    setTimeout(() => overlay.remove(), 520);
+  }, 350);
+}
+
+function logoutUser() {
+  if (!confirm('Выйти из профиля?')) return;
+  playSound('click');
+  localStorage.removeItem(SESSION_KEY);
+  location.reload();
+}
+
+function resetMyProgress() {
+  if (!confirm('ВНИМАНИЕ! Весь ваш опыт и пройденные сценарии будут удалены. Продолжить?')) return;
+  playSound('click');
+  userXp = 0; userStreak = 0; completedScenarios = []; totalAttempts = 0; correctAttempts = 0;
+  moduleErrors = { patrol: 0, admin: 0, crim: 0, eth: 0, inv: 0, com: 0 };
+  saveUserProgress();
+  location.reload();
+}
+
+function applyUserToSite(user) {
+  userXp = user.xp || 0;
+  userStreak = user.streak || 0;
+  completedScenarios = user.completedScenarios || [];
+  moduleErrors = user.moduleErrors || { patrol: 0, admin: 0, crim: 0, eth: 0, inv: 0, com: 0 };
+  totalAttempts = user.totalAttempts || 0;
+  correctAttempts = user.correctAttempts || 0;
+
+  const lastName = user.lastName || (user.fio||'').split(' ')[0] || '';
+  const firstName = user.firstName || (user.fio||'').split(' ')[1] || '';
+  const initials = (lastName[0]||'') + (firstName[0]||'');
+  const shortName = lastName + (firstName ? ' ' + firstName[0] + '.' : '');
+  const fullDisplayName = [lastName, firstName, user.patronymic||''].filter(Boolean).join(' ');
+
+  document.getElementById('topbar-avatar').textContent = initials.toUpperCase();
+  document.getElementById('topbar-username').textContent = shortName;
+  document.getElementById('profile-avatar').textContent = initials.toUpperCase();
+  document.getElementById('profile-fullname').textContent = fullDisplayName;
+  document.getElementById('profile-meta').innerHTML = `Курс ${user.course}, Взвод ${user.platoon} &nbsp;·&nbsp; Факультет очного обучения<br>Академия МВД РК им. Ш. Кабылбаева`;
+  document.getElementById('dashboard-welcome').textContent = `Добро пожаловать, ${firstName || lastName}. Курс: ${user.course}, Взвод: ${user.platoon} — успехов в обучении!`;
+  document.getElementById('rating-screen-sub').textContent = `Взвод ${user.platoon}, ${user.course} курс · Академия МВД РК`;
+
+  updateTopbarXp();
+  renderLeaderboard();
+  updateGlobalStatsAndWeaknesses();
+}
+
+// =========================================================================
+// ОСНОВНАЯ ЛОГИКА И UI
+// =========================================================================
+window.onload = function() {
+  document.getElementById('sidebar-badge-count').textContent = db.length;
+  renderDashboardRecommended();
+  renderCatalog('all');
+  if(localStorage.getItem(SESSION_KEY)) {
+      updateTopbarXp();
+      renderLeaderboard();
+  }
+};
+
+function updateTopbarXp() {
+  const rank = getRankForXp(userXp);
+  document.getElementById('topbar-xp').textContent = `🏅 ${rank.title} · ${userXp} XP`;
+  document.getElementById('topbar-streak').textContent = `🔥 ${userStreak}`;
+  document.getElementById('profile-rank-display').textContent = `🏅 ${rank.title}`;
+  document.getElementById('profile-xp-display').textContent = `${userXp} XP`;
+}
+
+function showScreen(id) {
+  playSound('click');
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  const navMap = { dashboard:0, scenarios:1, active:2, progress:3, rating:4, structure:5 };
+  if (navMap[id] !== undefined && document.querySelectorAll('.nav-item')[navMap[id]]) {
+    document.querySelectorAll('.nav-item')[navMap[id]].classList.add('active');
+  }
+}
+
+function getDifficultyClass(xp) {
+  if (xp <= 100) return { text:"✅ Лёгкий", cls:"diff-easy" };
+  if (xp <= 150) return { text:"⚡ Средний", cls:"diff-medium" };
+  return { text:"🔴 Сложный", cls:"diff-hard" };
+}
+
+function renderDashboardRecommended() {
+  const grid = document.getElementById('dashboard-recommended-grid'); grid.innerHTML = '';
+  // Показываем первые 3 сценария (в идеале случайные или непройденные)
+  [db[0], db[5], db[15]].forEach(sc => {
+    const diff = getDifficultyClass(sc.xp); const meta = moduleMeta[sc.module] || { icon:"👮" };
+    const card = document.createElement('div'); card.className = 'sc-card'; card.onclick = () => launchScenario(sc.id);
+    card.innerHTML = `<div><div class="sc-difficulty ${diff.cls}">${diff.text}</div><div class="sc-title">${meta.icon} ${sc.title}</div><div class="sc-desc">${sc.desc.substring(0,100)}...</div></div>
+      <div class="sc-footer"><span class="sc-tag">${sc.law.split(',')[0]}</span><div class="sc-meta"><span>⏱ 2 мин</span><span>★ ${sc.xp} XP</span></div></div>`;
+    grid.appendChild(card);
+  });
+}
+
+function renderCatalog(filterKey) {
+  const grid = document.getElementById('catalog-scenarios-grid'); grid.innerHTML = '';
+  const filtered = filterKey === 'all' ? db : db.filter(i => i.module === filterKey);
+  document.getElementById('scenarios-subtitle').textContent = `${filtered.length} сценариев доступно в выбранном фильтре`;
+  filtered.forEach(sc => {
+    const diff = getDifficultyClass(sc.xp); const meta = moduleMeta[sc.module] || { icon:"👮" };
+    const isCompleted = completedScenarios.includes(sc.id);
+    const bgClass = isCompleted ? 'style="border-color: var(--green); opacity: 0.8;"' : '';
+    const checkMark = isCompleted ? '<span style="color:var(--green)">✓ Пройдено</span>' : `<span>★ ${sc.xp} XP</span>`;
+    const card = document.createElement('div'); card.className = 'sc-card'; card.onclick = () => launchScenario(sc.id);
+    card.innerHTML = `<div ${bgClass}><div class="sc-difficulty ${diff.cls}">${diff.text}</div><div class="sc-title">${meta.icon} ${sc.title}</div><div class="sc-desc">${sc.desc}</div></div>
+      <div class="sc-footer"><span class="sc-tag">${sc.law}</span><div class="sc-meta">${checkMark}</div></div>`;
+    grid.appendChild(card);
+  });
+}
+
+function filterScenarios(btn, filterKey) {
+  playSound('click');
+  document.querySelectorAll('#filter-buttons-container button').forEach(b => { b.style.background = 'var(--navy-2)'; b.style.color = 'var(--text-muted)'; b.style.border = '1px solid var(--border)'; });
+  btn.style.background = 'var(--blue)'; btn.style.color = 'white'; btn.style.border = 'none';
+  renderCatalog(filterKey);
+}
+
+function launchScenario(id) {
+  playSound('click');
+  const scenario = db.find(s => s.id === id); if (!scenario) return;
+  currentActiveScenario = scenario; isAnswered = false;
+  document.getElementById('empty-active-state').style.display = 'none';
+  document.getElementById('active-scenario-layout').style.display = 'grid';
+  document.getElementById('result-panel').classList.remove('show');
+  const meta = moduleMeta[scenario.module] || { name:"Общий", icon:"👮" };
+  document.getElementById('active-module-title').textContent = `Модуль: ${meta.name} · Практический разбор`;
+  document.getElementById('active-icon').textContent = meta.icon;
+  document.getElementById('active-title').textContent = scenario.title;
+  document.getElementById('active-description').textContent = scenario.desc;
+  const diff = getDifficultyClass(scenario.xp);
+  document.getElementById('active-meta-tags').innerHTML = `<span class="sc-difficulty ${diff.cls}" style="margin-bottom:0">${diff.text}</span> <span style="background:rgba(255,255,255,0.05);padding:3px 8px;border-radius:4px;">📂 ${scenario.law}</span> <span style="background:var(--blue-glow);color:var(--blue-bright);padding:3px 8px;border-radius:4px;">💎 Награда: ${scenario.xp} XP</span>`;
+  document.getElementById('active-law-box').innerHTML = `<div class="law-ref"><div class="law-ref-num">Нормативное основание:</div><div class="law-ref-text">${scenario.law}</div></div>`;
+  
+  const choicesBlock = document.getElementById('active-choices-container'); choicesBlock.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  scenario.choices.forEach((choice, idx) => {
+    const btn = document.createElement('button'); btn.className = 'choice-btn'; btn.id = `choice-node-${idx}`; btn.onclick = () => submitUserAnswer(idx, choice.correct);
+    btn.innerHTML = `<div class="choice-letter">${letters[idx]}</div><div><div class="choice-text">${choice.text}</div></div>`;
+    choicesBlock.appendChild(btn);
+  });
+  showScreen('active');
+  startScenarioTimer();
+}
+
+function submitUserAnswer(selectedIndex, isCorrect) {
+  if (isAnswered) return;
+  isAnswered = true; clearInterval(timerInterval);
+  const scenario = currentActiveScenario;
+  const selectedBtn = selectedIndex >= 0 ? document.getElementById(`choice-node-${selectedIndex}`) : null;
+  totalAttempts++;
+
+  if (isCorrect) {
+    playSound('success');
+    correctAttempts++; userStreak++;
+    if(selectedBtn) selectedBtn.classList.add('selected-correct');
+    document.getElementById('verdict-icon').textContent = '✓'; document.getElementById('verdict-icon').className = 'verdict-icon correct';
+    document.getElementById('verdict-title').textContent = 'Правильно!'; document.getElementById('verdict-title').className = 'verdict-title correct';
+    
+    let bonusText = '';
+    let earnedXp = scenario.xp;
+    if(userStreak > 2) {
+       let bonus = Math.floor(userStreak * 5);
+       earnedXp += bonus;
+       bonusText = ` (+${bonus} XP бонус за серию 🔥)`;
+    }
+    
+    document.getElementById('verdict-sub').textContent = `Тактический маневр выполнен успешно. Вам начислено +${earnedXp} XP${bonusText}.`;
+    
+    if(!completedScenarios.includes(scenario.id)) completedScenarios.push(scenario.id);
+    animateXpAddition(earnedXp); // Это вызовет конфетти и сохранение
+  } else {
+    playSound('error');
+    if(selectedBtn) selectedBtn.classList.add('shake');
+    moduleErrors[scenario.module]++; userStreak = 0;
+    if(selectedBtn) selectedBtn.classList.add('selected-wrong');
+    document.getElementById('verdict-icon').textContent = '✗'; document.getElementById('verdict-icon').className = 'verdict-icon wrong';
+    document.getElementById('verdict-title').textContent = 'Решение неверно'; document.getElementById('verdict-title').className = 'verdict-title wrong';
+    document.getElementById('verdict-sub').textContent = 'Серия прервана. Допущено нарушение внутренних инструкций ОВД или нормативной базы РК.';
+    scenario.choices.forEach((c, idx) => { if (c.correct) document.getElementById(`choice-node-${idx}`).classList.add('reveal-correct'); });
+    saveUserProgress(); // Сохраняем ошибку
+  }
+
+  document.getElementById('result-expl').textContent = scenario.explanation;
+  document.getElementById('result-law').textContent = `📚 Нормативная база: ${scenario.law}`;
+  document.getElementById('result-panel').classList.add('show');
+  updateGlobalStatsAndWeaknesses();
+
+  const oldBtn = document.getElementById('nextScenarioBtn'); if (oldBtn) oldBtn.parentElement.remove();
+  const currentIdx = db.findIndex(s => s.id === currentActiveScenario.id);
+  const nextBlock = document.createElement('div'); nextBlock.style.marginTop = '15px'; nextBlock.style.textAlign = 'center';
+  if (currentIdx < db.length - 1) {
+    nextBlock.innerHTML = `<button id="nextScenarioBtn" style="background:#2563eb;color:white;border:none;padding:12px 20px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;">→ Следующий сценарий</button>`;
+    document.getElementById('result-panel').appendChild(nextBlock);
+    document.getElementById('nextScenarioBtn').onclick = () => launchScenario(db[currentIdx + 1].id);
+  } else {
+    nextBlock.innerHTML = `<button style="background:#16a34a;color:white;border:none;padding:12px 20px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;" onclick="showScreen('scenarios')">✅ Все пройдено</button>`;
+    document.getElementById('result-panel').appendChild(nextBlock);
+  }
+}
+
+function updateGlobalStatsAndWeaknesses() {
+  const totalCompleted = completedScenarios.length;
+  document.getElementById('dash-stat-completed').textContent = totalCompleted;
+  let avgAccuracy = totalAttempts > 0 ? Math.round((correctAttempts / totalAttempts) * 100) : 0;
+  document.getElementById('dash-stat-avg').textContent = avgAccuracy + '%';
+  document.getElementById('dash-stat-streak').textContent = userStreak;
+  document.getElementById('dash-stat-attempts').textContent = totalAttempts;
+  
+  document.getElementById('prof-stat-total').textContent = totalAttempts;
+  document.getElementById('prof-stat-correct').textContent = correctAttempts;
+  document.getElementById('prof-stat-wrong').textContent = totalAttempts - correctAttempts;
+  document.getElementById('prof-stat-unique').textContent = `${totalCompleted} из ${db.length}`;
+  
+  let totalPct = Math.round((totalCompleted / db.length) * 100);
+  document.getElementById('sidebar-progress-fill').style.width = totalPct + '%';
+  document.getElementById('sidebar-progress-text').textContent = `${totalCompleted}/${db.length} сценариев`;
+  document.getElementById('sidebar-progress-pct').textContent = totalPct + '%';
+  
+  const mods = ['patrol', 'admin', 'crim', 'eth', 'inv', 'com'];
+  mods.forEach(mod => {
+    let modTotal = db.filter(s => s.module === mod).length;
+    let modComp = completedScenarios.filter(id => { let s = db.find(x => x.id === id); return s && s.module === mod; }).length;
+    let modPct = modTotal > 0 ? Math.round((modComp / modTotal) * 100) : 0;
+    document.getElementById(`prog-bar-${mod}`).style.width = modPct + '%';
+    document.getElementById(`prog-stat-${mod}-txt`).textContent = `${modComp}/${modTotal}`;
+    document.getElementById(`prog-stat-${mod}-pct`).textContent = modPct + '%';
+  });
+  
+  const weakContainer = document.getElementById('dashboard-weaknesses-container');
+  const topicsContainer = document.getElementById('progress-weak-topics');
+  weakContainer.innerHTML = ''; topicsContainer.innerHTML = '';
+  
+  let hasWeaknesses = false;
+  for(let key in moduleErrors) {
+    if(moduleErrors[key] > 0) {
+      hasWeaknesses = true; let meta = moduleMeta[key];
+      weakContainer.innerHTML += `<div class="weakness-card"><div style="font-size: 24px;">${meta.icon}</div><div style="flex:1;"><div style="color:var(--text); font-size:13px; font-weight:500;">${meta.name}</div><div style="color:var(--red); font-size:11px;">Допущено ошибок: ${moduleErrors[key]}</div></div><button class="btn-ghost" style="padding: 6px 12px; font-size: 11px;" onclick="showScreen('scenarios'); filterScenarios(document.querySelectorAll('#filter-buttons-container button')[0], '${key}')">Повторить НПА</button></div>`;
+      topicsContainer.innerHTML += `<div style="background:var(--navy-2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;align-items:center;gap:12px;"><div style="font-size:22px;">${meta.icon}</div><div style="flex:1;"><div style="font-size:13px;color:var(--text);margin-bottom:2px;">${meta.name}</div><div style="font-size:11px;color:var(--text-muted);">Требуется анализ нормативной базы (ошибок: ${moduleErrors[key]})</div></div></div>`;
+    }
+  }
+  if(!hasWeaknesses) {
+    weakContainer.innerHTML = `<div style="background:var(--navy-2);border:1px dashed var(--border);border-radius:10px;padding:20px;text-align:center;color:var(--text-muted);font-size:13px;">✨ Ошибок пока не выявлено. Продолжайте обучение!</div>`;
+    topicsContainer.innerHTML = `<div style="font-size:12px;color:var(--text-dim);text-align:center;padding:10px;">Проблемных тем не выявлено.</div>`;
+  }
+}
+
+function restartCurrentScenario() { playSound('click'); if (currentActiveScenario) launchScenario(currentActiveScenario.id); }
+
+function startScenarioTimer() {
+  clearInterval(timerInterval); remainingSeconds = 120;
+  const timerVal = document.getElementById('timer-val'); const timerFill = document.getElementById('timer-fill');
+  timerVal.style.color = 'var(--gold)'; timerFill.style.width = '100%';
+  timerInterval = setInterval(() => {
+    if (remainingSeconds > 0) {
+      remainingSeconds--;
+      const m = Math.floor(remainingSeconds / 60); const s = remainingSeconds % 60;
+      timerVal.textContent = (m<10?'0':'') + m + ':' + (s<10?'0':'') + s;
+      timerFill.style.width = Math.round((remainingSeconds/120)*100) + '%';
+      if (remainingSeconds < 30) timerVal.style.color = 'var(--red)';
+    } else {
+      clearInterval(timerInterval);
+      if (!isAnswered) { playSound('error'); submitUserAnswer(-1, false); document.getElementById('verdict-sub').textContent = 'Время на принятие решения полностью истекло!'; }
+    }
+  }, 1000);
+}
+
+function animateXpAddition(amount) {
+  const topbarEl = document.getElementById('topbar-xp');
+  const startXp = userXp; const targetXp = userXp + amount;
+  userXp = targetXp;
+  
+  saveUserProgress();
+
+  confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#E8A832', '#1DB87A', '#2E82FF'] });
+
+  let startTime = null; const duration = 1000; topbarEl.classList.add('pulse-green');
+  function tick(timestamp) {
+    if (!startTime) startTime = timestamp;
+    const ratio = Math.min((timestamp - startTime) / duration, 1);
+    const currentXp = Math.floor(startXp + amount * ratio);
+    const rank = getRankForXp(currentXp);
+    topbarEl.textContent = `🏅 ${rank.title} · ${currentXp} XP`;
+    document.getElementById('topbar-streak').textContent = `🔥 ${userStreak}`;
+    document.getElementById('profile-rank-display').textContent = `🏅 ${rank.title}`; document.getElementById('profile-xp-display').textContent = `${currentXp} XP`;
+    if (ratio < 1) { window.requestAnimationFrame(tick); } else {
+      renderLeaderboard(); setTimeout(() => topbarEl.classList.remove('pulse-green'), 400);
+    }
+  }
+  window.requestAnimationFrame(tick);
+}
+
+function buildLeaderboard() {
+  const sess = getSession(); const allUsers = getUsers();
+  const myPlatoon = sess.platoon || '';
+  const platoonUsers = myPlatoon ? allUsers.filter(u => u.platoon === myPlatoon) : allUsers;
+  let lb = platoonUsers.map((u, i) => {
+    const lastName = u.lastName || (u.fio||'?').split(' ')[0];
+    const firstName = u.firstName || (u.fio||'?').split(' ')[1] || '';
+    const inits = (lastName[0]||'') + (firstName[0]||'');
+    const shortName = lastName + (firstName ? ' ' + firstName[0] + '.' : '');
+    return { id: u.id, initials: inits.toUpperCase(), name: shortName, xp: (u.id === sess.id) ? userXp : (u.xp || 0), color: AVATAR_COLORS[i % AVATAR_COLORS.length], isMe: u.id === sess.id };
+  });
+  if (sess.id && !lb.find(e => e.isMe)) {
+    const lastName = sess.lastName || (sess.fio||'?').split(' ')[0]; const firstName = sess.firstName || (sess.fio||'?').split(' ')[1] || '';
+    lb.push({ id: sess.id, initials: ((lastName[0]||'')+(firstName[0]||'')).toUpperCase(), name: lastName + (firstName ? ' ' + firstName[0] + '.' : ''), xp: userXp, color: '#185FA5', isMe: true });
+  }
+  return lb;
+}
+
+function renderLeaderboard() {
+  let lb = buildLeaderboard(); lb.sort((a, b) => b.xp - a.xp);
+  const container = document.getElementById('leaderboard-container'); if (!container) return; container.innerHTML = '';
+  const posClasses = ['gold','silver','bronze'];
+  lb.forEach((entry, index) => {
+    const pos = index + 1; const posClass = pos <= 3 ? posClasses[pos-1] : '';
+    const rowClass = entry.isMe ? 'lb-row me' : 'lb-row'; const nameClass = entry.isMe ? 'lb-name me' : 'lb-name';
+    const nameText = entry.isMe ? `${entry.name} (вы)` : entry.name;
+    container.innerHTML += `<div class="${rowClass}"><div class="lb-pos ${posClass}">${pos}</div><div class="lb-av" style="background:${entry.color};">${entry.initials}</div><div class="${nameClass}">${nameText}</div><div class="lb-score">${entry.xp} XP</div></div>`;
+  });
+  const myIndex = lb.findIndex(e => e.isMe); const myPos = myIndex + 1;
+  const posNumEl = document.getElementById('rating-position-num');
+  if (posNumEl) { posNumEl.textContent = myPos; posNumEl.style.color = myPos === 1 ? 'var(--gold)' : myPos <= 3 ? 'var(--green)' : 'var(--blue-bright)'; }
+  const totalCount = document.getElementById('rating-total-count'); if (totalCount) totalCount.textContent = `из ${lb.length} курсантов`;
+  const nextEl = document.getElementById('rating-next-rank-info');
+  if (nextEl) {
+    if (myPos > 1) { const gap = lb[myIndex - 1].xp - userXp + 1; nextEl.innerHTML = `До ${myPos-1}-го места: <span style="color:var(--gold);font-weight:500;">${gap} XP</span>`; } 
+    else { nextEl.innerHTML = `<span style="color:var(--gold);font-weight:500;">🏆 Вы на первом месте!</span>`; }
+  }
+}
+
+function openRanksModal() {
+  playSound('click');
+  const container = document.getElementById('ranks-list-container'); container.innerHTML = '';
+  const currentRank = getRankForXp(userXp);
+  RANKS.forEach((r) => {
+    let isCurrent = r.title === currentRank.title; let isLocked = userXp < r.min && !isCurrent;
+    let itemClass = "rank-item" + (isCurrent ? " current" : "") + (isLocked ? " locked" : "");
+    container.innerHTML += `<div class="${itemClass}"><div class="rank-info"><div class="rank-icon">${isCurrent ? '🎖️' : (isLocked ? '🔒' : '🏅')}</div><div class="rank-name">${r.title}</div></div><div class="rank-xp">${r.min} XP</div></div>`;
+  });
+  document.getElementById('ranksModal').style.display = 'flex';
+}
+function closeRanksModal() { playSound('click'); document.getElementById('ranksModal').style.display = 'none'; }
+window.addEventListener('click', function(event) { const modal = document.getElementById('ranksModal'); if (event.target === modal) modal.style.display = 'none'; });
+</script>
+</body>
+</html>
